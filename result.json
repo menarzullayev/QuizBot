@@ -1,0 +1,763 @@
+{
+ "name": "Quiz Bot",
+ "type": "bot_chat",
+ "id": 983000232,
+ "messages": [
+  {
+   "id": 577286,
+   "type": "message",
+   "date": "2026-05-15T20:29:47",
+   "date_unixtime": "1778858987",
+   "from": "narzullayev.me",
+   "from_id": "user1396503733",
+   "text": [
+    {
+     "type": "bot_command",
+     "text": "/start"
+    }
+   ],
+   "text_entities": [
+    {
+     "type": "bot_command",
+     "text": "/start"
+    }
+   ]
+  },
+  {
+   "id": 577287,
+   "type": "message",
+   "date": "2026-05-15T20:29:47",
+   "date_unixtime": "1778858987",
+   "from": "Quiz Bot",
+   "from_id": "user983000232",
+   "text": [
+    "Bu bot sizga bir nechta ",
+    {
+     "type": "bold",
+     "text": "test savollari"
+    },
+    " bilan ",
+    {
+     "type": "bold",
+     "text": "test tuzishga"
+    },
+    " yordam beradi."
+   ],
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "Bu bot sizga bir nechta "
+    },
+    {
+     "type": "bold",
+     "text": "test savollari"
+    },
+    {
+     "type": "plain",
+     "text": " bilan "
+    },
+    {
+     "type": "bold",
+     "text": "test tuzishga"
+    },
+    {
+     "type": "plain",
+     "text": " yordam beradi."
+    }
+   ],
+   "inline_bot_buttons": [
+    [
+     {
+      "type": "callback",
+      "text": "Yangi test tuzish",
+      "dataBase64": "eyJhIjoiY3JlYXRlX3F1aXoifQ",
+      "data": ""
+     }
+    ],
+    [
+     {
+      "type": "callback",
+      "text": "Testlarimni koʻrish",
+      "dataBase64": "eyJhIjoidmlld19xdWl6emVzIn0",
+      "data": ""
+     }
+    ],
+    [
+     {
+      "type": "callback",
+      "text": "Til: Oʻzbek",
+      "dataBase64": "eyJhIjoiY2hhbmdlX2xhbmcifQ",
+      "data": ""
+     }
+    ]
+   ]
+  },
+  {
+   "id": 577288,
+   "type": "message",
+   "date": "2026-05-15T20:29:54",
+   "date_unixtime": "1778858994",
+   "from": "narzullayev.me",
+   "from_id": "user1396503733",
+   "text": [
+    {
+     "type": "bot_command",
+     "text": "/help"
+    }
+   ],
+   "text_entities": [
+    {
+     "type": "bot_command",
+     "text": "/help"
+    }
+   ]
+  },
+  {
+   "id": 577289,
+   "type": "message",
+   "date": "2026-05-15T20:29:54",
+   "date_unixtime": "1778858994",
+   "from": "Quiz Bot",
+   "from_id": "user983000232",
+   "text": [
+    "Bu bot sizga bir nechta ",
+    {
+     "type": "bold",
+     "text": "test savollari"
+    },
+    " bilan ",
+    {
+     "type": "bold",
+     "text": "test tuzishga"
+    },
+    " yordam beradi."
+   ],
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "Bu bot sizga bir nechta "
+    },
+    {
+     "type": "bold",
+     "text": "test savollari"
+    },
+    {
+     "type": "plain",
+     "text": " bilan "
+    },
+    {
+     "type": "bold",
+     "text": "test tuzishga"
+    },
+    {
+     "type": "plain",
+     "text": " yordam beradi."
+    }
+   ],
+   "inline_bot_buttons": [
+    [
+     {
+      "type": "callback",
+      "text": "Yangi test tuzish",
+      "dataBase64": "eyJhIjoiY3JlYXRlX3F1aXoifQ",
+      "data": ""
+     }
+    ],
+    [
+     {
+      "type": "callback",
+      "text": "Testlarimni koʻrish",
+      "dataBase64": "eyJhIjoidmlld19xdWl6emVzIn0",
+      "data": ""
+     }
+    ],
+    [
+     {
+      "type": "callback",
+      "text": "Til: Oʻzbek",
+      "dataBase64": "eyJhIjoiY2hhbmdlX2xhbmcifQ",
+      "data": ""
+     }
+    ]
+   ]
+  },
+  {
+   "id": 577290,
+   "type": "message",
+   "date": "2026-05-15T20:29:57",
+   "date_unixtime": "1778858997",
+   "from": "Quiz Bot",
+   "from_id": "user983000232",
+   "text": "Keling, yangi test tuzamiz. Dastlab, menga testingiz sarlavhasini (masalan, “Qobiliyatni aniqlash testi” yoki “Ayiqlar haqida 10 ta savol”) yuboring.",
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "Keling, yangi test tuzamiz. Dastlab, menga testingiz sarlavhasini (masalan, “Qobiliyatni aniqlash testi” yoki “Ayiqlar haqida 10 ta savol”) yuboring."
+    }
+   ]
+  },
+  {
+   "id": 577291,
+   "type": "message",
+   "date": "2026-05-15T20:30:03",
+   "date_unixtime": "1778859003",
+   "from": "narzullayev.me",
+   "from_id": "user1396503733",
+   "text": [
+    {
+     "type": "bot_command",
+     "text": "/help"
+    }
+   ],
+   "text_entities": [
+    {
+     "type": "bot_command",
+     "text": "/help"
+    }
+   ]
+  },
+  {
+   "id": 577292,
+   "type": "message",
+   "date": "2026-05-15T20:30:03",
+   "date_unixtime": "1778859003",
+   "from": "Quiz Bot",
+   "from_id": "user983000232",
+   "text": [
+    "Bu bot sizga bir nechta ",
+    {
+     "type": "bold",
+     "text": "test savollari"
+    },
+    " bilan ",
+    {
+     "type": "bold",
+     "text": "test tuzishga"
+    },
+    " yordam beradi."
+   ],
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "Bu bot sizga bir nechta "
+    },
+    {
+     "type": "bold",
+     "text": "test savollari"
+    },
+    {
+     "type": "plain",
+     "text": " bilan "
+    },
+    {
+     "type": "bold",
+     "text": "test tuzishga"
+    },
+    {
+     "type": "plain",
+     "text": " yordam beradi."
+    }
+   ],
+   "inline_bot_buttons": [
+    [
+     {
+      "type": "callback",
+      "text": "Yangi test tuzish",
+      "dataBase64": "eyJhIjoiY3JlYXRlX3F1aXoifQ",
+      "data": ""
+     }
+    ],
+    [
+     {
+      "type": "callback",
+      "text": "Testlarimni koʻrish",
+      "dataBase64": "eyJhIjoidmlld19xdWl6emVzIn0",
+      "data": ""
+     }
+    ],
+    [
+     {
+      "type": "callback",
+      "text": "Til: Oʻzbek",
+      "dataBase64": "eyJhIjoiY2hhbmdlX2xhbmcifQ",
+      "data": ""
+     }
+    ]
+   ]
+  },
+  {
+   "id": 577293,
+   "type": "message",
+   "date": "2026-05-15T20:30:05",
+   "date_unixtime": "1778859005",
+   "from": "narzullayev.me",
+   "from_id": "user1396503733",
+   "text": [
+    {
+     "type": "bot_command",
+     "text": "/stop"
+    }
+   ],
+   "text_entities": [
+    {
+     "type": "bot_command",
+     "text": "/stop"
+    }
+   ]
+  },
+  {
+   "id": 577294,
+   "type": "message",
+   "date": "2026-05-15T20:30:05",
+   "date_unixtime": "1778859005",
+   "from": "Quiz Bot",
+   "from_id": "user983000232",
+   "text": "🤔 Toʻxtatish uchun test mavjud emas.",
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "🤔 Toʻxtatish uchun test mavjud emas."
+    }
+   ]
+  },
+  {
+   "id": 577295,
+   "type": "message",
+   "date": "2026-05-15T20:30:07",
+   "date_unixtime": "1778859007",
+   "from": "narzullayev.me",
+   "from_id": "user1396503733",
+   "text": [
+    {
+     "type": "bot_command",
+     "text": "/lang"
+    }
+   ],
+   "text_entities": [
+    {
+     "type": "bot_command",
+     "text": "/lang"
+    }
+   ]
+  },
+  {
+   "id": 577296,
+   "type": "message",
+   "date": "2026-05-15T20:30:07",
+   "date_unixtime": "1778859007",
+   "edited": "2026-05-15T20:30:11",
+   "edited_unixtime": "1778859011",
+   "from": "Quiz Bot",
+   "from_id": "user983000232",
+   "text": [
+    "Bu bot sizga bir nechta ",
+    {
+     "type": "bold",
+     "text": "test savollari"
+    },
+    " bilan ",
+    {
+     "type": "bold",
+     "text": "test tuzishga"
+    },
+    " yordam beradi."
+   ],
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "Bu bot sizga bir nechta "
+    },
+    {
+     "type": "bold",
+     "text": "test savollari"
+    },
+    {
+     "type": "plain",
+     "text": " bilan "
+    },
+    {
+     "type": "bold",
+     "text": "test tuzishga"
+    },
+    {
+     "type": "plain",
+     "text": " yordam beradi."
+    }
+   ],
+   "inline_bot_buttons": [
+    [
+     {
+      "type": "callback",
+      "text": "Yangi test tuzish",
+      "dataBase64": "eyJhIjoiY3JlYXRlX3F1aXoifQ",
+      "data": ""
+     }
+    ],
+    [
+     {
+      "type": "callback",
+      "text": "Testlarimni koʻrish",
+      "dataBase64": "eyJhIjoidmlld19xdWl6emVzIn0",
+      "data": ""
+     }
+    ],
+    [
+     {
+      "type": "callback",
+      "text": "Til: Oʻzbek",
+      "dataBase64": "eyJhIjoiY2hhbmdlX2xhbmcifQ",
+      "data": ""
+     }
+    ]
+   ]
+  },
+  {
+   "id": 577297,
+   "type": "message",
+   "date": "2026-05-15T20:30:14",
+   "date_unixtime": "1778859014",
+   "from": "narzullayev.me",
+   "from_id": "user1396503733",
+   "text": [
+    {
+     "type": "bot_command",
+     "text": "/lang"
+    }
+   ],
+   "text_entities": [
+    {
+     "type": "bot_command",
+     "text": "/lang"
+    }
+   ]
+  },
+  {
+   "id": 577298,
+   "type": "message",
+   "date": "2026-05-15T20:30:14",
+   "date_unixtime": "1778859014",
+   "from": "Quiz Bot",
+   "from_id": "user983000232",
+   "text": "Tilingizni tanlang:",
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "Tilingizni tanlang:"
+    }
+   ],
+   "inline_bot_buttons": [
+    [
+     {
+      "type": "callback",
+      "text": "English",
+      "dataBase64": "eyJhIjoic2VsZWN0X2xhbmciLCJsIjoiZW4ifQ",
+      "data": ""
+     },
+     {
+      "type": "callback",
+      "text": "العربية",
+      "dataBase64": "eyJhIjoic2VsZWN0X2xhbmciLCJsIjoiYXIifQ",
+      "data": ""
+     }
+    ],
+    [
+     {
+      "type": "callback",
+      "text": "Català",
+      "dataBase64": "eyJhIjoic2VsZWN0X2xhbmciLCJsIjoiY2EifQ",
+      "data": ""
+     },
+     {
+      "type": "callback",
+      "text": "Nederlands",
+      "dataBase64": "eyJhIjoic2VsZWN0X2xhbmciLCJsIjoibmwifQ",
+      "data": ""
+     }
+    ],
+    [
+     {
+      "type": "callback",
+      "text": "Français",
+      "dataBase64": "eyJhIjoic2VsZWN0X2xhbmciLCJsIjoiZnIifQ",
+      "data": ""
+     },
+     {
+      "type": "callback",
+      "text": "Deutsch",
+      "dataBase64": "eyJhIjoic2VsZWN0X2xhbmciLCJsIjoiZGUifQ",
+      "data": ""
+     }
+    ],
+    [
+     {
+      "type": "callback",
+      "text": "Bahasa Indonesia",
+      "dataBase64": "eyJhIjoic2VsZWN0X2xhbmciLCJsIjoiaWQifQ",
+      "data": ""
+     },
+     {
+      "type": "callback",
+      "text": "Italiano",
+      "dataBase64": "eyJhIjoic2VsZWN0X2xhbmciLCJsIjoiaXQifQ",
+      "data": ""
+     }
+    ],
+    [
+     {
+      "type": "callback",
+      "text": "한국어",
+      "dataBase64": "eyJhIjoic2VsZWN0X2xhbmciLCJsIjoia28ifQ",
+      "data": ""
+     },
+     {
+      "type": "callback",
+      "text": "Bahasa Melayu",
+      "dataBase64": "eyJhIjoic2VsZWN0X2xhbmciLCJsIjoibXMifQ",
+      "data": ""
+     }
+    ],
+    [
+     {
+      "type": "callback",
+      "text": "فارسی",
+      "dataBase64": "eyJhIjoic2VsZWN0X2xhbmciLCJsIjoiZmEifQ",
+      "data": ""
+     },
+     {
+      "type": "callback",
+      "text": "Polski",
+      "dataBase64": "eyJhIjoic2VsZWN0X2xhbmciLCJsIjoicGwifQ",
+      "data": ""
+     }
+    ],
+    [
+     {
+      "type": "callback",
+      "text": "Português (Brasil)",
+      "dataBase64": "eyJhIjoic2VsZWN0X2xhbmciLCJsIjoicHQtYnIifQ",
+      "data": ""
+     },
+     {
+      "type": "callback",
+      "text": "Русский",
+      "dataBase64": "eyJhIjoic2VsZWN0X2xhbmciLCJsIjoicnUifQ",
+      "data": ""
+     }
+    ],
+    [
+     {
+      "type": "callback",
+      "text": "Español",
+      "dataBase64": "eyJhIjoic2VsZWN0X2xhbmciLCJsIjoiZXMifQ",
+      "data": ""
+     },
+     {
+      "type": "callback",
+      "text": "Türkçe",
+      "dataBase64": "eyJhIjoic2VsZWN0X2xhbmciLCJsIjoidHIifQ",
+      "data": ""
+     }
+    ],
+    [
+     {
+      "type": "callback",
+      "text": "Українська",
+      "dataBase64": "eyJhIjoic2VsZWN0X2xhbmciLCJsIjoidWsifQ",
+      "data": ""
+     },
+     {
+      "type": "callback",
+      "text": "O‘zbek",
+      "dataBase64": "eyJhIjoic2VsZWN0X2xhbmciLCJsIjoidXoifQ",
+      "data": ""
+     }
+    ]
+   ]
+  },
+  {
+   "id": 577299,
+   "type": "message",
+   "date": "2026-05-15T20:30:16",
+   "date_unixtime": "1778859016",
+   "from": "narzullayev.me",
+   "from_id": "user1396503733",
+   "text": [
+    {
+     "type": "bot_command",
+     "text": "/quizzes"
+    }
+   ],
+   "text_entities": [
+    {
+     "type": "bot_command",
+     "text": "/quizzes"
+    }
+   ]
+  },
+  {
+   "id": 577300,
+   "type": "message",
+   "date": "2026-05-15T20:30:16",
+   "date_unixtime": "1778859016",
+   "from": "Quiz Bot",
+   "from_id": "user983000232",
+   "text": [
+    "Sizda yakunlanmagan test mavjud. Testingizni yaratishni yakunkang yoki ",
+    {
+     "type": "bot_command",
+     "text": "/cancel"
+    },
+    " buyrugʻini yuboring."
+   ],
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "Sizda yakunlanmagan test mavjud. Testingizni yaratishni yakunkang yoki "
+    },
+    {
+     "type": "bot_command",
+     "text": "/cancel"
+    },
+    {
+     "type": "plain",
+     "text": " buyrugʻini yuboring."
+    }
+   ]
+  },
+  {
+   "id": 577301,
+   "type": "message",
+   "date": "2026-05-15T20:30:18",
+   "date_unixtime": "1778859018",
+   "from": "narzullayev.me",
+   "from_id": "user1396503733",
+   "text": [
+    {
+     "type": "bot_command",
+     "text": "/newquiz"
+    }
+   ],
+   "text_entities": [
+    {
+     "type": "bot_command",
+     "text": "/newquiz"
+    }
+   ]
+  },
+  {
+   "id": 577302,
+   "type": "message",
+   "date": "2026-05-15T20:30:18",
+   "date_unixtime": "1778859018",
+   "from": "Quiz Bot",
+   "from_id": "user983000232",
+   "text": [
+    "Sizda yakunlanmagan test mavjud. Testingizni yaratishni yakunkang yoki ",
+    {
+     "type": "bot_command",
+     "text": "/cancel"
+    },
+    " buyrugʻini yuboring."
+   ],
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "Sizda yakunlanmagan test mavjud. Testingizni yaratishni yakunkang yoki "
+    },
+    {
+     "type": "bot_command",
+     "text": "/cancel"
+    },
+    {
+     "type": "plain",
+     "text": " buyrugʻini yuboring."
+    }
+   ]
+  },
+  {
+   "id": 577303,
+   "type": "message",
+   "date": "2026-05-15T20:30:25",
+   "date_unixtime": "1778859025",
+   "from": "narzullayev.me",
+   "from_id": "user1396503733",
+   "text": [
+    {
+     "type": "bot_command",
+     "text": "/cancel"
+    }
+   ],
+   "text_entities": [
+    {
+     "type": "bot_command",
+     "text": "/cancel"
+    }
+   ]
+  },
+  {
+   "id": 577304,
+   "type": "message",
+   "date": "2026-05-15T20:30:25",
+   "date_unixtime": "1778859025",
+   "from": "Quiz Bot",
+   "from_id": "user983000232",
+   "text": [
+    "Test bekor qilindi. Yangisini yaratish uchun ",
+    {
+     "type": "bot_command",
+     "text": "/newquiz"
+    },
+    " buyrugʻini yuboring."
+   ],
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "Test bekor qilindi. Yangisini yaratish uchun "
+    },
+    {
+     "type": "bot_command",
+     "text": "/newquiz"
+    },
+    {
+     "type": "plain",
+     "text": " buyrugʻini yuboring."
+    }
+   ]
+  },
+  {
+   "id": 577305,
+   "type": "message",
+   "date": "2026-05-15T20:30:27",
+   "date_unixtime": "1778859027",
+   "from": "narzullayev.me",
+   "from_id": "user1396503733",
+   "text": [
+    {
+     "type": "bot_command",
+     "text": "/newquiz"
+    }
+   ],
+   "text_entities": [
+    {
+     "type": "bot_command",
+     "text": "/newquiz"
+    }
+   ]
+  },
+  {
+   "id": 577306,
+   "type": "message",
+   "date": "2026-05-15T20:30:27",
+   "date_unixtime": "1778859027",
+   "from": "Quiz Bot",
+   "from_id": "user983000232",
+   "text": "Keling, yangi test tuzamiz. Dastlab, menga testingiz sarlavhasini (masalan, “Qobiliyatni aniqlash testi” yoki “Ayiqlar haqida 10 ta savol”) yuboring.",
+   "text_entities": [
+    {
+     "type": "plain",
+     "text": "Keling, yangi test tuzamiz. Dastlab, menga testingiz sarlavhasini (masalan, “Qobiliyatni aniqlash testi” yoki “Ayiqlar haqida 10 ta savol”) yuboring."
+    }
+   ]
+  }
+ ]
+}

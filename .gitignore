@@ -1,0 +1,12 @@
+.env
+.auth_state.json
+*.session
+*.session-journal
+__pycache__/
+*.pyc
+.venv/
+venv/
+.DS_Store
+output/
+.pytest_cache/
+.mypy_cache/
