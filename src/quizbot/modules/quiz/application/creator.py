@@ -1,11 +1,11 @@
 """Production quiz creator — automates @QuizBot to publish parsed_questions.json.
 
 CLI:
-    python -m src.creator status                       # show resume state
-    python -m src.creator dry-run --size 5             # print plan
-    python -m src.creator run --start 0 --size 50      # run starting at batch 0
-    python -m src.creator run --resume                 # continue where we left off
-    python -m src.creator reset                        # wipe resume state
+    python -m quizbot.modules.quiz.application.creator status  # show resume state
+    python -m quizbot.modules.quiz.application.creator dry-run --size 5  # print plan
+    python -m quizbot.modules.quiz.application.creator run --start 0 --size 50  # from batch 0
+    python -m quizbot.modules.quiz.application.creator run --resume  # continue where we left off
+    python -m quizbot.modules.quiz.application.creator reset  # wipe resume state
 
 Default settings:
     batch_size = 50
@@ -25,19 +25,18 @@ import random
 import re
 import sys
 import time
+from collections.abc import Awaitable, Callable
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
+from typing import Any
 
 from pyrogram import filters
+from pyrogram.client import Client
 from pyrogram.errors import FloodWait
 from pyrogram.types import Message
-from src.common import (
-    DATA_DIR,
-    OUTPUT_DIR,
-    QUIZBOT_ID,
-    make_client,
-    resolve_quizbot,
-)
+
+from quizbot.config import DATA_DIR, OUTPUT_DIR, QUIZBOT_ID
+from quizbot.infrastructure.telegram import make_client, resolve_quizbot
 
 logging.getLogger("pyrogram").setLevel(logging.CRITICAL)
 logging.getLogger("asyncio").setLevel(logging.CRITICAL)
@@ -131,12 +130,12 @@ class BotSession:
         self._register_handlers()
 
     def _register_handlers(self) -> None:
-        @self.client.on_message(filters.user(QUIZBOT_ID))
-        async def _on_msg(_, msg: Message):
+        @self.client.on_message(filters.user(QUIZBOT_ID))  # type: ignore[misc]  # pyrogram decorator stub
+        async def _on_msg(_: Client, msg: Message) -> None:
             await self.queue.put(msg)
 
-        @self.client.on_edited_message(filters.user(QUIZBOT_ID))
-        async def _on_edit(_, msg: Message):
+        @self.client.on_edited_message(filters.user(QUIZBOT_ID))  # type: ignore[misc]  # pyrogram decorator stub
+        async def _on_edit(_: Client, msg: Message) -> None:
             await self.queue.put(msg)
 
     async def start(self) -> None:
@@ -175,14 +174,14 @@ class BotSession:
     async def _rate_limit(self) -> None:
         await asyncio.sleep(random.uniform(1.2, 1.8))  # noqa: S311 - pacing jitter, not security
 
-    async def _retrying(self, coro_factory):
+    async def _retrying(self, coro_factory: Callable[[], Awaitable[Any]]) -> Any:
         """Run a coroutine factory with FloodWait retry."""
         for attempt in range(5):
             try:
                 return await coro_factory()
             except FloodWait as e:
                 _log(f"FloodWait {e.value}s (attempt {attempt + 1}/5)")
-                await asyncio.sleep(e.value + 2)
+                await asyncio.sleep(e.value + 2)  # type: ignore[operator]  # FloodWait.value is typed Optional
         raise RuntimeError("FloodWait retries exhausted")
 
     async def send_text(self, text: str) -> list[Message]:
@@ -200,7 +199,7 @@ class BotSession:
     ) -> list[Message]:
         await self._rate_limit()
         await self._drain()
-        kwargs = {
+        kwargs: dict[str, Any] = {
             "chat_id": QUIZBOT_ID,
             "question": question,
             "options": options,
@@ -234,7 +233,10 @@ class QuestionItem:
 
 def load_questions() -> list[QuestionItem]:
     if not PARSED_PATH.exists():
-        raise FileNotFoundError(f"{PARSED_PATH} missing. Run `python -m src.parser` first.")
+        raise FileNotFoundError(
+            f"{PARSED_PATH} missing. Run `python -m quizbot.modules.questions.application.parser` "
+            "first."
+        )
     raw = json.loads(PARSED_PATH.read_text())
     return [
         QuestionItem(
@@ -320,7 +322,7 @@ async def create_one_batch(
                 f"q{i} [block {q.source_block}]: no count confirmation "
                 f"in {len(replies)} replies (and not in last 3 history msgs)"
             )
-        m_count = COUNT_REGEX.search(conf.text)
+        m_count = COUNT_REGEX.search(conf.text)  # type: ignore[arg-type]  # Message.text is Optional
         actual = int(m_count.group(1)) if m_count else None
         if actual is None:
             raise RuntimeError(f"q{i}: cannot parse count from {conf.text!r}")
@@ -340,8 +342,8 @@ async def create_one_batch(
     # Bot sends "👍 Test tuzildi" + quiz card with t.me/QuizBot?start=<token>
     card = next((m for m in replies if m.text and "t.me/QuizBot?start=" in m.text), None)
     if card is None:
-        raise RuntimeError(f"No quiz card after shuffle. Replies: {[m.text[:80] for m in replies]}")
-    m_token = TOKEN_REGEX.search(card.text)
+        raise RuntimeError(f"No quiz card after shuffle. Replies: {[m.text[:80] for m in replies]}")  # type: ignore[index]  # Message.text is Optional
+    m_token = TOKEN_REGEX.search(card.text)  # type: ignore[arg-type]  # Message.text is Optional
     if m_token is None:
         raise RuntimeError(f"Cannot extract token from card: {card.text!r}")
     token = m_token.group(1)

@@ -7,9 +7,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from dotenv import load_dotenv
-from pyrogram.client import Client
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 ENV_PATH = PROJECT_ROOT / ".env"
 AUTH_STATE_PATH = PROJECT_ROOT / ".auth_state.json"
 OUTPUT_DIR = PROJECT_ROOT / "output"
@@ -44,19 +43,3 @@ def load_settings() -> Settings:
         session_name=session_name,
         two_fa_password=pw,
     )
-
-
-def make_client(settings: Settings | None = None, *, no_updates: bool = False) -> Client:
-    s = settings or load_settings()
-    return Client(
-        name=s.session_name,
-        api_id=s.api_id,
-        api_hash=s.api_hash,
-        workdir=str(PROJECT_ROOT),
-        no_updates=no_updates,
-    )
-
-
-async def resolve_quizbot(client: Client) -> None:
-    """Pre-cache QuizBot peer to avoid PEER_ID_INVALID on first send."""
-    await client.get_users(QUIZBOT_USERNAME)

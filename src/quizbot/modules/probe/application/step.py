@@ -1,9 +1,9 @@
 """Single-step probe: send one command OR click one button on @QuizBot's latest message.
 
 Usage:
-    python -m src.step send "/start"
-    python -m src.step click '{"a":"change_lang"}'           # by callback_data
-    python -m src.step click_text "Til: Oʻzbek"              # by button text
+    python -m quizbot.modules.probe.application.step send "/start"
+    python -m quizbot.modules.probe.application.step click '{"a":"change_lang"}'  # by callback_data
+    python -m quizbot.modules.probe.application.step click_text "Til: Oʻzbek"  # by button text
 
 Saves to: output/step_<slug>.json
 """
@@ -20,15 +20,18 @@ import time
 from typing import Any
 
 from pyrogram import filters
+from pyrogram.client import Client
 from pyrogram.raw import functions
 from pyrogram.types import Message
-from src.common import OUTPUT_DIR, QUIZBOT_ID, make_client, resolve_quizbot
+
+from quizbot.config import OUTPUT_DIR, QUIZBOT_ID
+from quizbot.infrastructure.telegram import make_client, resolve_quizbot
 
 logging.getLogger("pyrogram").setLevel(logging.CRITICAL)
 logging.getLogger("asyncio").setLevel(logging.CRITICAL)
 
 
-def _silence(loop, ctx):
+def _silence(loop: asyncio.AbstractEventLoop, ctx: dict[str, Any]) -> None:
     msg = str(ctx.get("message", "")) + str(ctx.get("exception", ""))
     if "Peer id invalid" in msg or "get_peer_type" in msg:
         return
@@ -56,7 +59,7 @@ def _try_decode(data: bytes | str | None) -> Any:
         return {"hex": data.hex()}
 
 
-def _inline_buttons(msg: Message) -> list[list[dict]]:
+def _inline_buttons(msg: Message) -> list[list[dict[str, Any]]]:
     rm = getattr(msg, "reply_markup", None)
     kb = getattr(rm, "inline_keyboard", None) if rm else None
     if not kb:
@@ -87,7 +90,7 @@ def _inline_buttons(msg: Message) -> list[list[dict]]:
     return out
 
 
-def _reply_keyboard(msg: Message) -> list[list[dict]]:
+def _reply_keyboard(msg: Message) -> list[list[dict[str, Any]]]:
     """Extract reply keyboard buttons.
 
     Pyrogram v2.0.106 returns `None` for `KeyboardButtonRequestPoll` and possibly
@@ -131,7 +134,7 @@ def _reply_keyboard(msg: Message) -> list[list[dict]]:
     return out
 
 
-async def _raw_reply_keyboard(client, msg_id: int) -> list[list[dict]] | None:
+async def _raw_reply_keyboard(client: Client, msg_id: int) -> list[list[dict[str, Any]]] | None:
     """Fetch the message via raw MTProto and extract the reply keyboard.
 
     Works around Pyrogram v2 parser bugs for button types like
@@ -139,7 +142,7 @@ async def _raw_reply_keyboard(client, msg_id: int) -> list[list[dict]] | None:
     """
     peer = await client.resolve_peer(QUIZBOT_ID)
     res = await client.invoke(
-        functions.messages.GetHistory(
+        functions.messages.GetHistory(  # type: ignore[attr-defined]  # pyrogram.raw stub
             peer=peer,
             offset_id=msg_id + 1,
             offset_date=0,
@@ -187,7 +190,7 @@ async def _raw_reply_keyboard(client, msg_id: int) -> list[list[dict]] | None:
     return out
 
 
-def _reply_markup_info(msg: Message) -> dict:
+def _reply_markup_info(msg: Message) -> dict[str, Any]:
     rm = getattr(msg, "reply_markup", None)
     if rm is None:
         return {"type": None}
@@ -201,7 +204,7 @@ def _reply_markup_info(msg: Message) -> dict:
     }
 
 
-def _entities(msg: Message) -> list[dict]:
+def _entities(msg: Message) -> list[dict[str, Any]]:
     ents = getattr(msg, "entities", None) or []
     out = []
     for e in ents:
@@ -219,7 +222,7 @@ def _entities(msg: Message) -> list[dict]:
     return out
 
 
-def _poll_info(msg: Message) -> dict | None:
+def _poll_info(msg: Message) -> dict[str, Any] | None:
     p = getattr(msg, "poll", None)
     if p is None:
         return None
@@ -245,7 +248,7 @@ def _poll_info(msg: Message) -> dict | None:
     }
 
 
-def serialize(msg: Message, *, is_edit: bool) -> dict:
+def serialize(msg: Message, *, is_edit: bool) -> dict[str, Any]:
     kb = _reply_keyboard(msg)
     has_none = any(b.get("_pyrogram_returned_none") for row in kb for b in row)
     return {
@@ -268,7 +271,7 @@ def serialize(msg: Message, *, is_edit: bool) -> dict:
     }
 
 
-async def _enrich_with_raw_fallback(client, replies: list[dict]) -> None:
+async def _enrich_with_raw_fallback(client: Client, replies: list[dict[str, Any]]) -> None:
     """For each reply that has None buttons, fetch raw TL and add the data."""
     for r in replies:
         if r.get("reply_keyboard_needs_raw_fallback"):
@@ -282,7 +285,7 @@ def _slug(s: str) -> str:
 
 
 async def _find_button_in_history(
-    client, *, callback_data: str | None, text: str | None, scan_limit: int = 20
+    client: Client, *, callback_data: str | None, text: str | None, scan_limit: int = 20
 ) -> tuple[Message, int, int] | None:
     """Scan recent QuizBot messages for one that has the requested button."""
     async for msg in client.get_chat_history(QUIZBOT_ID, limit=scan_limit):
@@ -301,7 +304,9 @@ async def _find_button_in_history(
     return None
 
 
-async def _do_click(client, *, callback_data: str | None, text: str | None) -> dict:
+async def _do_click(
+    client: Client, *, callback_data: str | None, text: str | None
+) -> dict[str, Any]:
     """Click a button on @QuizBot — scan recent messages for the matching button."""
     found = await _find_button_in_history(client, callback_data=callback_data, text=text)
     if found is None:
@@ -310,11 +315,11 @@ async def _do_click(client, *, callback_data: str | None, text: str | None) -> d
             "looking_for": {"callback_data": callback_data, "text": text},
         }
     msg, r_i, b_i = found
-    btn = msg.reply_markup.inline_keyboard[r_i][b_i]
+    btn = msg.reply_markup.inline_keyboard[r_i][b_i]  # type: ignore[union-attr]  # reply_markup union
     cb_data = btn.callback_data
     answer = None
     try:
-        answer = await client.request_callback_answer(QUIZBOT_ID, msg.id, cb_data)
+        answer = await client.request_callback_answer(QUIZBOT_ID, msg.id, cb_data)  # type: ignore[arg-type]  # cb_data may be None
     except TimeoutError:
         answer = "TIMEOUT"
     return {
@@ -331,18 +336,18 @@ async def _do_click(client, *, callback_data: str | None, text: str | None) -> d
 
 async def run_action(
     action: str, payload: str, *, settle_ms: int = 3500, timeout_s: float = 15.0
-) -> dict:
+) -> dict[str, Any]:
     asyncio.get_event_loop().set_exception_handler(_silence)
     client = make_client()
-    queue: asyncio.Queue[dict] = asyncio.Queue()
+    queue: asyncio.Queue[dict[str, Any]] = asyncio.Queue()
 
     # Register handlers BEFORE start() so pending updates don't leak past.
-    @client.on_message(filters.user(QUIZBOT_ID))
-    async def _on_msg(_, msg: Message):
+    @client.on_message(filters.user(QUIZBOT_ID))  # type: ignore[misc]  # pyrogram decorator stub
+    async def _on_msg(_: Client, msg: Message) -> None:
         await queue.put(serialize(msg, is_edit=False))
 
-    @client.on_edited_message(filters.user(QUIZBOT_ID))
-    async def _on_edit(_, msg: Message):
+    @client.on_edited_message(filters.user(QUIZBOT_ID))  # type: ignore[misc]  # pyrogram decorator stub
+    async def _on_edit(_: Client, msg: Message) -> None:
         await queue.put(serialize(msg, is_edit=True))
 
     await client.start()
@@ -406,7 +411,7 @@ async def run_action(
             try:
                 sent = await client.send_poll(**kwargs)
                 action_info["sent_poll"] = {
-                    "msg_id": sent.id,
+                    "msg_id": sent.id,  # type: ignore[union-attr]  # Message | None
                     "question": spec["q"][:120] + ("…" if len(spec["q"]) > 120 else ""),
                     "options_count": len(spec["opts"]),
                     "correct_option_id": spec["correct"],
@@ -419,7 +424,7 @@ async def run_action(
         else:
             return {"error": f"unknown action: {action}"}
 
-        replies: list[dict] = []
+        replies: list[dict[str, Any]] = []
         try:
             first = await asyncio.wait_for(queue.get(), timeout=timeout_s)
             replies.append(first)
@@ -451,9 +456,9 @@ async def run_action(
 def main(argv: list[str]) -> int:
     if len(argv) < 2:
         print("Usage:")
-        print('  python -m src.step send "/start"')
-        print('  python -m src.step click \'{"a":"change_lang"}\'')
-        print('  python -m src.step click_text "Til: Oʻzbek"')
+        print('  python -m quizbot.modules.probe.application.step send "/start"')
+        print('  python -m quizbot.modules.probe.application.step click \'{"a":"change_lang"}\'')
+        print('  python -m quizbot.modules.probe.application.step click_text "Til: Oʻzbek"')
         return 1
     action, payload = argv[0], argv[1]
     result = asyncio.run(run_action(action, payload))

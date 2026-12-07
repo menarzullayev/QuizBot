@@ -146,7 +146,7 @@ Bunga kiradi:
 7. **Logging** — har qadam log'i `output/creator_run_<timestamp>.log`'ga
 8. **Dry-run rejimi** — terminal'da preview, bot'ga jo'natmasdan
 
-**Natija:** `python -m src.creator run --batch-size 50` orqali farmi2026'ning 705 savolini avtomat nashr etish.
+**Natija:** `python -m quizbot.modules.quiz.application.creator run --batch-size 50` orqali farmi2026'ning 705 savolini avtomat nashr etish.
 
 ---
 
@@ -183,16 +183,16 @@ Eng kritik noma'lum — bot poll'ni qabul qilarmi? Bitta send_poll, 1 ta hisobot
 
 ## 🔧 Sinov uchun tayyorgarlik
 
-A4 uchun **bitta yangi step modi** kerak: `python -m src.step send_poll ...`. Hozirgi `step.py` faqat text/click qila oladi. Buni qisqa qo'shamiz.
+A4 uchun **bitta yangi step modi** kerak: `python -m quizbot.modules.probe.application.step send_poll ...`. Hozirgi `step.py` faqat text/click qila oladi. Buni qisqa qo'shamiz.
 
 ```bash
 # Kelajakdagi foydalanish:
-python -m src.step send_poll '{"q":"1+1?","opts":["2","3","4","5"],"correct":0,"expl":"basic math"}'
+python -m quizbot.modules.probe.application.step send_poll '{"q":"1+1?","opts":["2","3","4","5"],"correct":0,"expl":"basic math"}'
 ```
 
 Yoki sodda fayldan o'qish:
 ```bash
-python -m src.step send_poll data/test_poll.json
+python -m quizbot.modules.probe.application.step send_poll data/test_poll.json
 ```
 
 Bu o'zgartirish ~30 qator kod — tez qilamiz.
