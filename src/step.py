@@ -7,6 +7,7 @@ Usage:
 
 Saves to: output/step_<slug>.json
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -21,7 +22,6 @@ from typing import Any
 from pyrogram import filters
 from pyrogram.raw import functions
 from pyrogram.types import Message
-
 from src.common import OUTPUT_DIR, QUIZBOT_ID, make_client, resolve_quizbot
 
 logging.getLogger("pyrogram").setLevel(logging.CRITICAL)
@@ -48,7 +48,7 @@ def _try_decode(data: bytes | str | None) -> Any:
             return {"base64_json": json.loads(text)}
         except json.JSONDecodeError:
             return {"base64_text": text}
-    except Exception:
+    except Exception:  # noqa: S110 - best-effort fallback; the caller handles the raw text
         pass
     try:
         return {"utf8": data.decode("utf-8")}
@@ -66,17 +66,23 @@ def _inline_buttons(msg: Message) -> list[list[dict]]:
         out_row = []
         for btn in row:
             cb = getattr(btn, "callback_data", None)
-            out_row.append({
-                "text": btn.text,
-                "callback_data_raw_hex": (cb.hex() if isinstance(cb, bytes) else None),
-                "callback_data_str": (cb if isinstance(cb, str) else None),
-                "callback_data_decoded": _try_decode(cb),
-                "url": getattr(btn, "url", None),
-                "switch_inline_query": getattr(btn, "switch_inline_query", None),
-                "switch_inline_query_current_chat": getattr(btn, "switch_inline_query_current_chat", None),
-                "login_url": getattr(btn, "login_url", None),
-                "web_app": str(getattr(btn, "web_app", None)) if getattr(btn, "web_app", None) else None,
-            })
+            out_row.append(
+                {
+                    "text": btn.text,
+                    "callback_data_raw_hex": (cb.hex() if isinstance(cb, bytes) else None),
+                    "callback_data_str": (cb if isinstance(cb, str) else None),
+                    "callback_data_decoded": _try_decode(cb),
+                    "url": getattr(btn, "url", None),
+                    "switch_inline_query": getattr(btn, "switch_inline_query", None),
+                    "switch_inline_query_current_chat": getattr(
+                        btn, "switch_inline_query_current_chat", None
+                    ),
+                    "login_url": getattr(btn, "login_url", None),
+                    "web_app": str(getattr(btn, "web_app", None))
+                    if getattr(btn, "web_app", None)
+                    else None,
+                }
+            )
         out.append(out_row)
     return out
 
@@ -97,19 +103,30 @@ def _reply_keyboard(msg: Message) -> list[list[dict]]:
         out_row = []
         for btn in row:
             if btn is None:
-                out_row.append({
-                    "text": None,
-                    "_pyrogram_returned_none": True,
-                    "note": "Pyrogram could not parse this button — use _raw_reply_keyboard fallback",
-                })
+                out_row.append(
+                    {
+                        "text": None,
+                        "_pyrogram_returned_none": True,
+                        "note": (
+                            "Pyrogram could not parse this button "
+                            "— use _raw_reply_keyboard fallback"
+                        ),
+                    }
+                )
                 continue
-            out_row.append({
-                "text": getattr(btn, "text", str(btn)),
-                "request_poll": str(getattr(btn, "request_poll", None)) if getattr(btn, "request_poll", None) else None,
-                "request_contact": getattr(btn, "request_contact", None),
-                "request_location": getattr(btn, "request_location", None),
-                "web_app": str(getattr(btn, "web_app", None)) if getattr(btn, "web_app", None) else None,
-            })
+            out_row.append(
+                {
+                    "text": getattr(btn, "text", str(btn)),
+                    "request_poll": str(getattr(btn, "request_poll", None))
+                    if getattr(btn, "request_poll", None)
+                    else None,
+                    "request_contact": getattr(btn, "request_contact", None),
+                    "request_location": getattr(btn, "request_location", None),
+                    "web_app": str(getattr(btn, "web_app", None))
+                    if getattr(btn, "web_app", None)
+                    else None,
+                }
+            )
         out.append(out_row)
     return out
 
@@ -123,8 +140,14 @@ async def _raw_reply_keyboard(client, msg_id: int) -> list[list[dict]] | None:
     peer = await client.resolve_peer(QUIZBOT_ID)
     res = await client.invoke(
         functions.messages.GetHistory(
-            peer=peer, offset_id=msg_id + 1, offset_date=0, add_offset=0,
-            limit=1, max_id=0, min_id=msg_id - 1, hash=0,
+            peer=peer,
+            offset_id=msg_id + 1,
+            offset_date=0,
+            add_offset=0,
+            limit=1,
+            max_id=0,
+            min_id=msg_id - 1,
+            hash=0,
         )
     )
     if not res.messages:
@@ -144,9 +167,18 @@ async def _raw_reply_keyboard(client, msg_id: int) -> list[list[dict]] | None:
                 "raw_type": type(btn).__name__,
                 "text": getattr(btn, "text", None),
             }
-            for attr in ("quiz", "url", "data", "query", "same_peer",
-                         "fwd_text", "request_write_access", "phone_number",
-                         "user_id", "peer_type"):
+            for attr in (
+                "quiz",
+                "url",
+                "data",
+                "query",
+                "same_peer",
+                "fwd_text",
+                "request_write_access",
+                "phone_number",
+                "user_id",
+                "peer_type",
+            ):
                 if hasattr(btn, attr):
                     val = getattr(btn, attr)
                     entry[attr] = val if not isinstance(val, bytes) else val.hex()
@@ -173,15 +205,17 @@ def _entities(msg: Message) -> list[dict]:
     ents = getattr(msg, "entities", None) or []
     out = []
     for e in ents:
-        out.append({
-            "type": str(e.type),
-            "offset": e.offset,
-            "length": e.length,
-            "url": getattr(e, "url", None),
-            "user": str(getattr(e, "user", None)) if getattr(e, "user", None) else None,
-            "language": getattr(e, "language", None),
-            "custom_emoji_id": getattr(e, "custom_emoji_id", None),
-        })
+        out.append(
+            {
+                "type": str(e.type),
+                "offset": e.offset,
+                "length": e.length,
+                "url": getattr(e, "url", None),
+                "user": str(getattr(e, "user", None)) if getattr(e, "user", None) else None,
+                "language": getattr(e, "language", None),
+                "custom_emoji_id": getattr(e, "custom_emoji_id", None),
+            }
+        )
     return out
 
 
@@ -205,7 +239,9 @@ def _poll_info(msg: Message) -> dict | None:
         "correct_option_id": getattr(p, "correct_option_id", None),
         "explanation": getattr(p, "explanation", None),
         "open_period": getattr(p, "open_period", None),
-        "close_date": str(getattr(p, "close_date", None)) if getattr(p, "close_date", None) else None,
+        "close_date": str(getattr(p, "close_date", None))
+        if getattr(p, "close_date", None)
+        else None,
     }
 
 
@@ -293,7 +329,9 @@ async def _do_click(client, *, callback_data: str | None, text: str | None) -> d
     }
 
 
-async def run_action(action: str, payload: str, *, settle_ms: int = 3500, timeout_s: float = 15.0) -> dict:
+async def run_action(
+    action: str, payload: str, *, settle_ms: int = 3500, timeout_s: float = 15.0
+) -> dict:
     asyncio.get_event_loop().set_exception_handler(_silence)
     client = make_client()
     queue: asyncio.Queue[dict] = asyncio.Queue()
@@ -347,14 +385,14 @@ async def run_action(action: str, payload: str, *, settle_ms: int = 3500, timeou
         elif action == "send_poll":
             # payload is JSON: {"q":"...","opts":[...],"correct":N,"expl":"...","anon":bool}
             spec = json.loads(payload)
-            kwargs = dict(
-                chat_id=QUIZBOT_ID,
-                question=spec["q"],
-                options=spec["opts"],
-                is_anonymous=spec.get("anon", False),
-                type="quiz",
-                correct_option_id=spec["correct"],
-            )
+            kwargs = {
+                "chat_id": QUIZBOT_ID,
+                "question": spec["q"],
+                "options": spec["opts"],
+                "is_anonymous": spec.get("anon", False),
+                "type": "quiz",
+                "correct_option_id": spec["correct"],
+            }
             if spec.get("expl"):
                 kwargs["explanation"] = spec["expl"]
             action_info["poll_spec"] = {
@@ -385,7 +423,7 @@ async def run_action(action: str, payload: str, *, settle_ms: int = 3500, timeou
         try:
             first = await asyncio.wait_for(queue.get(), timeout=timeout_s)
             replies.append(first)
-        except asyncio.TimeoutError:
+        except TimeoutError:
             pass
 
         deadline = asyncio.get_event_loop().time() + settle_ms / 1000
@@ -396,7 +434,7 @@ async def run_action(action: str, payload: str, *, settle_ms: int = 3500, timeou
             try:
                 more = await asyncio.wait_for(queue.get(), timeout=remaining)
                 replies.append(more)
-            except asyncio.TimeoutError:
+            except TimeoutError:
                 break
 
         await _enrich_with_raw_fallback(client, replies)
@@ -412,7 +450,7 @@ async def run_action(action: str, payload: str, *, settle_ms: int = 3500, timeou
 
 def main(argv: list[str]) -> int:
     if len(argv) < 2:
-        print('Usage:')
+        print("Usage:")
         print('  python -m src.step send "/start"')
         print('  python -m src.step click \'{"a":"change_lang"}\'')
         print('  python -m src.step click_text "Til: Oʻzbek"')

@@ -4,6 +4,7 @@ Pyrogram's Client.start() calls input() which blocks shell automation,
 so we drive the low-level auth API ourselves and persist phone_code_hash
 between invocations.
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -18,7 +19,6 @@ from pyrogram.errors import (
     SessionPasswordNeeded,
 )
 from rich.console import Console
-
 from src.common import AUTH_STATE_PATH, load_settings, make_client
 
 console = Console()
@@ -46,14 +46,16 @@ async def cmd_send() -> int:
     await client.connect()
     try:
         sent = await client.send_code(settings.phone)
-        _save_state({
-            "phone": settings.phone,
-            "phone_code_hash": sent.phone_code_hash,
-            "type": sent.type.name if hasattr(sent.type, "name") else str(sent.type),
-        })
+        _save_state(
+            {
+                "phone": settings.phone,
+                "phone_code_hash": sent.phone_code_hash,
+                "type": sent.type.name if hasattr(sent.type, "name") else str(sent.type),
+            }
+        )
         console.print(f"[green]✓ Code sent to {settings.phone}[/]")
         console.print(f"  type: {sent.type}")
-        console.print(f"  Next: [bold]python -m src.auth code <CODE>[/]")
+        console.print("  Next: [bold]python -m src.auth code <CODE>[/]")
     finally:
         await client.disconnect()
     return 0
@@ -153,19 +155,14 @@ async def _interactive_main(client):
     await client.start()
     try:
         me = await client.get_me()
-        console.print(
-            f"[green]✓ Logged in as[/] {me.first_name}"
-            f" (@{me.username}) id={me.id}"
-        )
+        console.print(f"[green]✓ Logged in as[/] {me.first_name} (@{me.username}) id={me.id}")
     finally:
         await client.stop()
 
 
 def main(argv: list[str]) -> int:
     if not argv:
-        console.print(
-            "Usage: python -m src.auth {interactive|send|code <CODE>|password|whoami}"
-        )
+        console.print("Usage: python -m src.auth {interactive|send|code <CODE>|password|whoami}")
         return 1
     sub = argv[0]
     if sub == "send":

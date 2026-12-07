@@ -1,4 +1,5 @@
 """Shared client setup and constants."""
+
 from __future__ import annotations
 
 import os
@@ -35,9 +36,7 @@ def load_settings() -> Settings:
     session_name = os.environ.get("SESSION_NAME", "quizmaker")
     pw = os.environ.get("TG_2FA_PASSWORD") or None
     if not (api_id and api_hash and phone):
-        raise RuntimeError(
-            f"Missing required env vars (API_ID, API_HASH, PHONE) in {ENV_PATH}"
-        )
+        raise RuntimeError(f"Missing required env vars (API_ID, API_HASH, PHONE) in {ENV_PATH}")
     return Settings(
         api_id=int(api_id),
         api_hash=api_hash,

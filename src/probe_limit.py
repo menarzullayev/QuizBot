@@ -1,5 +1,7 @@
 """Probe: send polls in a loop until the bot rejects or shows a limit message."""
+
 from __future__ import annotations
+
 import asyncio
 import json
 import logging
@@ -10,7 +12,6 @@ import sys
 from pyrogram import filters
 from pyrogram.errors import FloodWait
 from pyrogram.types import Message
-
 from src.common import OUTPUT_DIR, QUIZBOT_ID, make_client, resolve_quizbot
 
 logging.getLogger("pyrogram").setLevel(logging.CRITICAL)
@@ -18,7 +19,7 @@ logging.getLogger("asyncio").setLevel(logging.CRITICAL)
 
 
 async def main(max_polls: int = 60, start_offset: int = 0):
-    asyncio.get_event_loop().set_exception_handler(lambda l, c: None)
+    asyncio.get_event_loop().set_exception_handler(lambda _loop, _ctx: None)
     client = make_client()
     queue: asyncio.Queue[Message] = asyncio.Queue()
 
@@ -47,8 +48,12 @@ async def main(max_polls: int = 60, start_offset: int = 0):
             opts = [str(n + n), str(n + n + 1), str(n + n - 1), str(n + n + 2)]
             try:
                 await client.send_poll(
-                    chat_id=QUIZBOT_ID, question=q_text, options=opts,
-                    is_anonymous=False, type="quiz", correct_option_id=0,
+                    chat_id=QUIZBOT_ID,
+                    question=q_text,
+                    options=opts,
+                    is_anonymous=False,
+                    type="quiz",
+                    correct_option_id=0,
                 )
             except FloodWait as e:
                 record(n, "FLOOD", f"wait {e.value}s")
@@ -67,7 +72,7 @@ async def main(max_polls: int = 60, start_offset: int = 0):
                         bot_poll_msg = m
                     elif "ovoz bering" not in (m.text or ""):
                         record(n, "UNEXPECTED", m.text or "(empty)")
-            except asyncio.TimeoutError:
+            except TimeoutError:
                 pass
 
             if bot_poll_msg is None:
@@ -76,7 +81,7 @@ async def main(max_polls: int = 60, start_offset: int = 0):
                 try:
                     m = await asyncio.wait_for(queue.get(), timeout=3)
                     record(n, "LIMIT_MSG?", m.text or "(empty)")
-                except asyncio.TimeoutError:
+                except TimeoutError:
                     pass
                 break
 
@@ -103,11 +108,11 @@ async def main(max_polls: int = 60, start_offset: int = 0):
                 if actual != n:
                     # Likely hit the limit — bot didn't add this question
                     break
-            except asyncio.TimeoutError:
+            except TimeoutError:
                 record(n, "NO_CONF", "no confirmation reply received")
                 break
 
-            await asyncio.sleep(random.uniform(1.2, 2.0))
+            await asyncio.sleep(random.uniform(1.2, 2.0))  # noqa: S311 - polling jitter, not security
     finally:
         out = OUTPUT_DIR / "probe_limit_log.json"
         out.write_text(json.dumps(log, indent=2, ensure_ascii=False))
