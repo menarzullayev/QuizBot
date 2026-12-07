@@ -15,6 +15,7 @@ Default settings:
 
 Resume state is in output/creator_state.json.
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -24,16 +25,12 @@ import random
 import re
 import sys
 import time
-from dataclasses import dataclass, field, asdict
-from datetime import datetime, timezone
-from pathlib import Path
-from typing import Any
+from dataclasses import asdict, dataclass, field
+from datetime import UTC, datetime
 
 from pyrogram import filters
 from pyrogram.errors import FloodWait
-from pyrogram.raw import functions
 from pyrogram.types import Message
-
 from src.common import (
     DATA_DIR,
     OUTPUT_DIR,
@@ -67,12 +64,13 @@ MAX_OPTIONS = 10
 # ---------------------------------------------------------------------------
 # State
 
+
 @dataclass
 class BatchRecord:
     index: int
     share_token: str | None
     question_start: int  # inclusive index into all_questions
-    question_end: int    # exclusive
+    question_end: int  # exclusive
     completed_at: str | None
     title: str
 
@@ -90,7 +88,7 @@ class CreatorState:
     last_action_at: str | None = None
 
     @classmethod
-    def load(cls) -> "CreatorState":
+    def load(cls) -> CreatorState:
         if not STATE_PATH.exists():
             return cls()
         d = json.loads(STATE_PATH.read_text())
@@ -99,17 +97,16 @@ class CreatorState:
 
     def save(self) -> None:
         OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-        STATE_PATH.write_text(
-            json.dumps(asdict(self), indent=2, ensure_ascii=False)
-        )
+        STATE_PATH.write_text(json.dumps(asdict(self), indent=2, ensure_ascii=False))
 
 
 def _now_iso() -> str:
-    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+    return datetime.now(UTC).isoformat(timespec="seconds")
 
 
 # ---------------------------------------------------------------------------
 # Logging
+
 
 def _log(msg: str) -> None:
     line = f"[{_now_iso()}] {msg}"
@@ -121,6 +118,7 @@ def _log(msg: str) -> None:
 
 # ---------------------------------------------------------------------------
 # Client wrapper with reply collection
+
 
 class BotSession:
     """Async wrapper that owns a Pyrogram client and a reply queue."""
@@ -160,7 +158,7 @@ class BotSession:
         try:
             first = await asyncio.wait_for(self.queue.get(), timeout=self.reply_timeout)
             replies.append(first)
-        except asyncio.TimeoutError:
+        except TimeoutError:
             return replies
         deadline = asyncio.get_event_loop().time() + self.settle_ms / 1000
         while True:
@@ -168,16 +166,14 @@ class BotSession:
             if remaining <= 0 and len(replies) >= expected:
                 break
             try:
-                more = await asyncio.wait_for(
-                    self.queue.get(), timeout=max(remaining, 0.1)
-                )
+                more = await asyncio.wait_for(self.queue.get(), timeout=max(remaining, 0.1))
                 replies.append(more)
-            except asyncio.TimeoutError:
+            except TimeoutError:
                 break
         return replies
 
     async def _rate_limit(self) -> None:
-        await asyncio.sleep(random.uniform(1.2, 1.8))
+        await asyncio.sleep(random.uniform(1.2, 1.8))  # noqa: S311 - pacing jitter, not security
 
     async def _retrying(self, coro_factory):
         """Run a coroutine factory with FloodWait retry."""
@@ -185,7 +181,7 @@ class BotSession:
             try:
                 return await coro_factory()
             except FloodWait as e:
-                _log(f"FloodWait {e.value}s (attempt {attempt+1}/5)")
+                _log(f"FloodWait {e.value}s (attempt {attempt + 1}/5)")
                 await asyncio.sleep(e.value + 2)
         raise RuntimeError("FloodWait retries exhausted")
 
@@ -196,19 +192,22 @@ class BotSession:
         return await self._await_replies()
 
     async def send_quiz_poll(
-        self, question: str, options: list[str], correct: int,
+        self,
+        question: str,
+        options: list[str],
+        correct: int,
         explanation: str | None = None,
     ) -> list[Message]:
         await self._rate_limit()
         await self._drain()
-        kwargs = dict(
-            chat_id=QUIZBOT_ID,
-            question=question,
-            options=options,
-            is_anonymous=False,
-            type="quiz",
-            correct_option_id=correct,
-        )
+        kwargs = {
+            "chat_id": QUIZBOT_ID,
+            "question": question,
+            "options": options,
+            "is_anonymous": False,
+            "type": "quiz",
+            "correct_option_id": correct,
+        }
         if explanation:
             kwargs["explanation"] = explanation
         await self._retrying(lambda: self.client.send_poll(**kwargs))
@@ -217,14 +216,13 @@ class BotSession:
     async def vote_poll(self, poll_msg_id: int, option_idx: int) -> list[Message]:
         await self._rate_limit()
         await self._drain()
-        await self._retrying(
-            lambda: self.client.vote_poll(QUIZBOT_ID, poll_msg_id, option_idx)
-        )
+        await self._retrying(lambda: self.client.vote_poll(QUIZBOT_ID, poll_msg_id, option_idx))
         return await self._await_replies()
 
 
 # ---------------------------------------------------------------------------
 # Quiz creation flow
+
 
 @dataclass
 class QuestionItem:
@@ -236,9 +234,7 @@ class QuestionItem:
 
 def load_questions() -> list[QuestionItem]:
     if not PARSED_PATH.exists():
-        raise FileNotFoundError(
-            f"{PARSED_PATH} missing. Run `python -m src.parser` first."
-        )
+        raise FileNotFoundError(f"{PARSED_PATH} missing. Run `python -m src.parser` first.")
     raw = json.loads(PARSED_PATH.read_text())
     return [
         QuestionItem(
@@ -269,8 +265,12 @@ COUNT_REGEX = re.compile(r"hozirda\s+(\d+)\s+ta\s+savol")
 
 
 async def create_one_batch(
-    sess: BotSession, title: str, questions: list[QuestionItem],
-    *, time_label: str, shuffle_label: str,
+    sess: BotSession,
+    title: str,
+    questions: list[QuestionItem],
+    *,
+    time_label: str,
+    shuffle_label: str,
 ) -> str:
     """Walk through @QuizBot's flow to publish ONE batch. Returns share token."""
     _log(f"Batch start: title={title!r}, {len(questions)} questions")
@@ -338,13 +338,9 @@ async def create_one_batch(
     # Step 7: shuffle
     replies = await sess.send_text(shuffle_label)
     # Bot sends "👍 Test tuzildi" + quiz card with t.me/QuizBot?start=<token>
-    card = next(
-        (m for m in replies if m.text and "t.me/QuizBot?start=" in m.text), None
-    )
+    card = next((m for m in replies if m.text and "t.me/QuizBot?start=" in m.text), None)
     if card is None:
-        raise RuntimeError(
-            f"No quiz card after shuffle. Replies: {[m.text[:80] for m in replies]}"
-        )
+        raise RuntimeError(f"No quiz card after shuffle. Replies: {[m.text[:80] for m in replies]}")
     m_token = TOKEN_REGEX.search(card.text)
     if m_token is None:
         raise RuntimeError(f"Cannot extract token from card: {card.text!r}")
@@ -354,23 +350,26 @@ async def create_one_batch(
 
 
 def _ensure_text(replies: list[Message], substring: str, *, step: str) -> None:
-    matched = any(
-        m.text and substring in m.text for m in replies
-    )
+    matched = any(m.text and substring in m.text for m in replies)
     if not matched:
         previews = [(m.text or "")[:80] for m in replies]
-        raise RuntimeError(
-            f"step {step}: expected {substring!r}; got {previews}"
-        )
+        raise RuntimeError(f"step {step}: expected {substring!r}; got {previews}")
 
 
 # ---------------------------------------------------------------------------
 # Orchestrator
 
+
 async def run(
-    *, batch_size: int, start_batch: int | None, resume: bool, dry_run: bool,
-    title_prefix: str | None = None, max_batches: int | None = None,
-    time_label: str | None = None, shuffle_label: str | None = None,
+    *,
+    batch_size: int,
+    start_batch: int | None,
+    resume: bool,
+    dry_run: bool,
+    title_prefix: str | None = None,
+    max_batches: int | None = None,
+    time_label: str | None = None,
+    shuffle_label: str | None = None,
 ) -> int:
     state = CreatorState.load() if resume else CreatorState()
     questions = load_questions()
@@ -387,8 +386,7 @@ async def run(
 
     total_batches = (len(questions) + batch_size - 1) // batch_size
     _log(
-        f"Loaded {len(questions)} questions, batch_size={batch_size}, "
-        f"total_batches={total_batches}"
+        f"Loaded {len(questions)} questions, batch_size={batch_size}, total_batches={total_batches}"
     )
 
     if resume:
@@ -403,19 +401,20 @@ async def run(
         return 0
 
     last_batch_exclusive = (
-        min(total_batches, first + max_batches) if max_batches is not None
-        else total_batches
+        min(total_batches, first + max_batches) if max_batches is not None else total_batches
     )
 
     if dry_run:
         for b in range(first, last_batch_exclusive):
             qs = questions[b * batch_size : (b + 1) * batch_size]
-            title = f"{state.title_prefix} — part {b+1}/{total_batches}"
+            title = f"{state.title_prefix} — part {b + 1}/{total_batches}"
             print(f"\n=== BATCH {b}: {title}  ({len(qs)} questions) ===")
             for i, q in enumerate(qs[:3], 1):
-                print(f"  q{i}: {q.question[:60]}  ({len(q.options)} opts, correct={q.correct_index})")
+                print(
+                    f"  q{i}: {q.question[:60]}  ({len(q.options)} opts, correct={q.correct_index})"
+                )
             if len(qs) > 3:
-                print(f"  ... + {len(qs)-3} more")
+                print(f"  ... + {len(qs) - 3} more")
         return 0
 
     sess = BotSession()
@@ -423,11 +422,13 @@ async def run(
     try:
         for b in range(first, last_batch_exclusive):
             qs_slice = questions[b * batch_size : (b + 1) * batch_size]
-            title = f"{state.title_prefix} — part {b+1}/{total_batches}"
+            title = f"{state.title_prefix} — part {b + 1}/{total_batches}"
             t0 = time.time()
             try:
                 token = await create_one_batch(
-                    sess, title=title, questions=qs_slice,
+                    sess,
+                    title=title,
+                    questions=qs_slice,
                     time_label=state.time_label,
                     shuffle_label=state.shuffle_label,
                 )
@@ -435,14 +436,16 @@ async def run(
                 _log(f"BATCH {b} FAILED: {type(e).__name__}: {e}")
                 state.save()
                 raise
-            state.completed_batches.append(BatchRecord(
-                index=b,
-                share_token=token,
-                question_start=b * batch_size,
-                question_end=b * batch_size + len(qs_slice),
-                completed_at=_now_iso(),
-                title=title,
-            ))
+            state.completed_batches.append(
+                BatchRecord(
+                    index=b,
+                    share_token=token,
+                    question_start=b * batch_size,
+                    question_end=b * batch_size + len(qs_slice),
+                    completed_at=_now_iso(),
+                    title=title,
+                )
+            )
             state.next_batch_index = b + 1
             state.last_action_at = _now_iso()
             state.save()
@@ -469,7 +472,7 @@ def cmd_status() -> int:
         print("\nCompleted batches:")
         for b in state.completed_batches:
             print(
-                f"  [{b.index:>3}] q{b.question_start}-{b.question_end-1}  "
+                f"  [{b.index:>3}] q{b.question_start}-{b.question_end - 1}  "
                 f"token={b.share_token}  title={b.title}"
             )
     return 0
@@ -485,13 +488,14 @@ def cmd_reset() -> int:
 # ---------------------------------------------------------------------------
 # CLI
 
+
 def main(argv: list[str]) -> int:
     if not argv:
         print(__doc__)
         return 1
     cmd = argv[0]
     args = dict(a.split("=", 1) for a in argv[1:] if "=" in a)
-    flags = {a for a in argv[1:] if not "=" in a}
+    flags = {a for a in argv[1:] if "=" not in a}
 
     if cmd == "status":
         return cmd_status()
@@ -507,17 +511,31 @@ def main(argv: list[str]) -> int:
     resume = "--resume" in flags
 
     if cmd == "dry-run":
-        return asyncio.run(run(
-            batch_size=batch_size, start_batch=start_batch, resume=resume,
-            dry_run=True, title_prefix=title_prefix, max_batches=max_batches,
-            time_label=time_label, shuffle_label=shuffle_label,
-        ))
+        return asyncio.run(
+            run(
+                batch_size=batch_size,
+                start_batch=start_batch,
+                resume=resume,
+                dry_run=True,
+                title_prefix=title_prefix,
+                max_batches=max_batches,
+                time_label=time_label,
+                shuffle_label=shuffle_label,
+            )
+        )
     if cmd == "run":
-        return asyncio.run(run(
-            batch_size=batch_size, start_batch=start_batch, resume=resume,
-            dry_run=False, title_prefix=title_prefix, max_batches=max_batches,
-            time_label=time_label, shuffle_label=shuffle_label,
-        ))
+        return asyncio.run(
+            run(
+                batch_size=batch_size,
+                start_batch=start_batch,
+                resume=resume,
+                dry_run=False,
+                title_prefix=title_prefix,
+                max_batches=max_batches,
+                time_label=time_label,
+                shuffle_label=shuffle_label,
+            )
+        )
     print(f"Unknown command: {cmd}")
     return 1
 

@@ -1,7 +1,8 @@
 [project]
 name = "quizbot"
 version = "0.1.0"
-requires-python = ">=3.14"
+description = "Universal quiz maker: creates quizzes in @QuizBot from question files"
+requires-python = ">=3.14,<3.15"
 dependencies = [
     "kurigram==2.2.28",
     "kuricrypt==0.1.2",
@@ -11,5 +12,68 @@ dependencies = [
     "rich==15.0.0",
 ]
 
-[tool.uv]
-package = false
+[dependency-groups]
+dev = [
+    "diff-cover==12.0.0",
+    "mypy==2.4.1",
+    "pytest==9.2.0",
+    "pytest-asyncio==1.5.0",
+    "pytest-cov==7.1.0",
+    "ruff==0.17.6",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.13,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "quizbot"
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+src = ["src", "tests"]
+# Owner-written Markdown reports are not reformatted by ruff.
+extend-exclude = ["*.md"]
+
+[tool.ruff.lint]
+# Uzbek texts use ‘ ’ ʻ ʼ; ℹ is the emoji in the notification texts.
+allowed-confusables = ["‘", "’", "ℹ", "ʻ", "ʼ"]
+select = [
+    "E", "F", "W", "I", "N", "UP", "B", "A", "C4", "SIM", "S", "ASYNC", "RUF", "PT", "T20",
+    "DTZ", "TID",
+]
+
+[tool.ruff.lint.per-file-ignores]
+# The src/ modules are command-line tools: print() is their terminal output.
+"src/**" = ["T201"]
+"tests/**" = ["S101", "S105", "S106", "ASYNC109"]
+
+[tool.mypy]
+python_version = "3.14"
+strict = true
+explicit_package_bases = true
+files = ["src", "tests"]
+
+[tool.pytest.ini_options]
+addopts = "-ra --import-mode=importlib --strict-markers"
+testpaths = ["tests"]
+pythonpath = [".", "tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.coverage.run]
+source = ["src"]
+branch = true
+
+# Temporary (0007.6): the scripts predate typing. Remove these overrides module by module.
+[[tool.mypy.overrides]]
+module = ["src.*"]
+disallow_untyped_defs = false
+disallow_incomplete_defs = false
+disallow_untyped_calls = false
+disallow_any_generics = false
+warn_return_any = false
+# Known type holes (pyrogram stubs, union narrowing). Some look like real bugs, e.g.
+# send_poll(correct_option_id=...) in src/probe_limit.py; tracked in HANDOFF, not changed here.
+disable_error_code = ["no-untyped-def", "arg-type", "operator", "union-attr", "index", "call-arg", "misc", "attr-defined"]

@@ -22,6 +22,7 @@ Outputs:
   - data/parsed_questions.json — list of {question, options, correct_index, source_block}
   - prints a stats report on stderr
 """
+
 from __future__ import annotations
 
 import json
@@ -29,7 +30,7 @@ import re
 import sys
 import unicodedata
 import zipfile
-from dataclasses import dataclass, asdict
+from dataclasses import asdict, dataclass
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
@@ -47,10 +48,8 @@ INLINE_SEPARATOR = re.compile(r"[ \t]+(?:=[ \t]*){2,6}=[ \t]+")
 # Question number prefix: at least 3 digits + dot + letter. This conservatively
 # matches only block 619's merged 631-659 questions. Lower-numbered questions
 # are each in their own ++++ block so don't need internal splitting.
-QUESTION_NUMBER_LINE = re.compile(
-    r"^\d{3,4}\.\s*[A-Za-zЀ-ӿĀ-ſÀ-ɏ]"
-)
-ABCD_OPTION = re.compile(r"^([A-DА-Г])\.\s*(\*\s*)?(.+)$", re.M)
+QUESTION_NUMBER_LINE = re.compile(r"^\d{3,4}\.\s*[A-Za-zЀ-ӿĀ-ſÀ-ɏ]")
+ABCD_OPTION = re.compile(r"^([A-DА-Г])\.\s*(\*\s*)?(.+)$", re.M)  # noqa: RUF001 - Cyrillic is data
 
 # Telegram Bot API limits (from edge case probes)
 MAX_QUESTION = 300
@@ -65,8 +64,8 @@ class ParsedQuestion:
     question: str
     options: list[str]
     correct_index: int
-    source_block: str       # 1-based block number, possibly "619.5" for sub-blocks
-    warnings: list[str]     # validation warnings (truncated, etc.)
+    source_block: str  # 1-based block number, possibly "619.5" for sub-blocks
+    warnings: list[str]  # validation warnings (truncated, etc.)
 
     def to_json(self) -> dict:
         return asdict(self)
@@ -75,7 +74,7 @@ class ParsedQuestion:
 def extract_text_from_docx(path: Path) -> str:
     """Return all paragraph text from a .docx, joined by \\n."""
     with zipfile.ZipFile(path) as z, z.open("word/document.xml") as f:
-        tree = ET.parse(f)
+        tree = ET.parse(f)  # noqa: S314 - local .docx supplied by the owner, not untrusted input
     root = tree.getroot()
     texts = []
     for p in root.iter(W_NS + "p"):
@@ -96,9 +95,11 @@ def _preprocess_inline_separators(block: str) -> str:
 def _preprocess_abcd(block: str) -> str:
     """Convert `A. opt`, `B. *opt`, `C. opt`, `D. opt` lines into separator-prefixed
     lines with `#` marking the correct answer."""
+
     def repl(m: re.Match) -> str:
         marker = "#" if m.group(2) else ""
         return f"= = = =\n{marker}{m.group(3)}"
+
     return ABCD_OPTION.sub(repl, block)
 
 
@@ -212,21 +213,17 @@ def parse_block(block: str, block_no) -> ParsedQuestion | None:
     new_correct_index = correct_index
     for i, o in enumerate(options):
         if len(o) > MAX_OPTION:
-            warnings.append(
-                f"option[{i}] truncated from {len(o)} to {MAX_OPTION}"
-            )
+            warnings.append(f"option[{i}] truncated from {len(o)} to {MAX_OPTION}")
             o = o[: MAX_OPTION - 1] + "…"
         new_options.append(o)
     options = new_options
 
     if len(options) > MAX_OPTIONS:
-        warnings.append(
-            f"truncating from {len(options)} options to {MAX_OPTIONS}"
-        )
+        warnings.append(f"truncating from {len(options)} options to {MAX_OPTIONS}")
         if new_correct_index >= MAX_OPTIONS:
             # If correct option got cut off, push it into the kept range:
             # swap with last kept option
-            options = options[: MAX_OPTIONS - 1] + [options[new_correct_index]]
+            options = [*options[: MAX_OPTIONS - 1], options[new_correct_index]]
             new_correct_index = MAX_OPTIONS - 1
             warnings.append("moved correct option into truncated range (last slot)")
         else:
@@ -272,7 +269,7 @@ def parse_docx(path: Path) -> tuple[list[ParsedQuestion], dict]:
 
         for sub_idx, sb in enumerate(sub_blocks):
             stats["sub_blocks_after_split"] += 1
-            block_label = i if len(sub_blocks) == 1 else f"{i}.{sub_idx+1}"
+            block_label = i if len(sub_blocks) == 1 else f"{i}.{sub_idx + 1}"
             parsed = parse_block(sb, block_no=block_label)
             if parsed is None:
                 stats["skipped"] += 1
@@ -297,9 +294,7 @@ def main(argv: list[str]) -> int:
 
     questions, stats = parse_docx(src)
     DATA_DIR.mkdir(parents=True, exist_ok=True)
-    out.write_text(
-        json.dumps([q.to_json() for q in questions], indent=2, ensure_ascii=False)
-    )
+    out.write_text(json.dumps([q.to_json() for q in questions], indent=2, ensure_ascii=False))
 
     # Stats
     print(f"Source:  {src}")
@@ -313,7 +308,7 @@ def main(argv: list[str]) -> int:
 
     if stats["skipped"]:
         print()
-        print(f"Skipped block previews (first 5):")
+        print("Skipped block previews (first 5):")
         for k, v in list(stats["skipped_reasons"].items())[:5]:
             print(f"  block {k}: {v!r}")
 
