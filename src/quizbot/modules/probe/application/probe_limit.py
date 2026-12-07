@@ -15,6 +15,7 @@ from pyrogram.errors import FloodWait
 from pyrogram.types import Message
 
 from quizbot.config import OUTPUT_DIR, QUIZBOT_ID
+from quizbot.infrastructure.observability.cli import run_cli
 from quizbot.infrastructure.telegram import make_client, resolve_quizbot
 
 logging.getLogger("pyrogram").setLevel(logging.CRITICAL)
@@ -123,7 +124,12 @@ async def main(max_polls: int = 60, start_offset: int = 0) -> None:
         await client.stop()
 
 
-if __name__ == "__main__":
-    max_n = int(sys.argv[1]) if len(sys.argv) > 1 else 60
-    offset = int(sys.argv[2]) if len(sys.argv) > 2 else 0
+def _cli(argv: list[str]) -> int:
+    max_n = int(argv[0]) if argv else 60
+    offset = int(argv[1]) if len(argv) > 1 else 0
     asyncio.run(main(max_polls=max_n, start_offset=offset))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(run_cli(_cli, sys.argv[1:]))
