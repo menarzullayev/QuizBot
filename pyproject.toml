@@ -33,6 +33,8 @@ module-name = "quizbot"
 line-length = 100
 target-version = "py314"
 src = ["src", "tests"]
+# Owner-written Markdown reports are not reformatted by ruff.
+extend-exclude = ["*.md"]
 
 [tool.ruff.lint]
 # Uzbek texts use ‘ ’ ʻ ʼ; ℹ is the emoji in the notification texts.
