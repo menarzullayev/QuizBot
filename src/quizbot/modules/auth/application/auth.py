@@ -23,6 +23,7 @@ from pyrogram.errors import (
 from rich.console import Console
 
 from quizbot.config import AUTH_STATE_PATH, load_settings
+from quizbot.infrastructure.observability.cli import run_cli
 from quizbot.infrastructure.telegram import make_client
 
 console = Console()
@@ -196,4 +197,4 @@ def main(argv: list[str]) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    sys.exit(run_cli(main, sys.argv[1:]))

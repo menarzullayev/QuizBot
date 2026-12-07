@@ -36,6 +36,7 @@ from typing import Any
 from xml.etree import ElementTree as ET
 
 from quizbot.config import DATA_DIR, PROJECT_ROOT
+from quizbot.infrastructure.observability.cli import run_cli
 
 W_NS = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 
@@ -317,4 +318,4 @@ def main(argv: list[str]) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    sys.exit(run_cli(main, sys.argv[1:]))

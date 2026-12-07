@@ -25,6 +25,7 @@ from pyrogram.raw import functions
 from pyrogram.types import Message
 
 from quizbot.config import OUTPUT_DIR, QUIZBOT_ID
+from quizbot.infrastructure.observability.cli import run_cli
 from quizbot.infrastructure.telegram import make_client, resolve_quizbot
 
 logging.getLogger("pyrogram").setLevel(logging.CRITICAL)
@@ -471,4 +472,4 @@ def main(argv: list[str]) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    sys.exit(run_cli(main, sys.argv[1:]))
