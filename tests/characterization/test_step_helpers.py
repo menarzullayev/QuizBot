@@ -1,8 +1,11 @@
 """Characterisation of the probe helpers that work on message objects (no Telegram calls)."""
 
 from types import SimpleNamespace
+from typing import cast
 
-from src.step import _inline_buttons, _slug, _try_decode
+from pyrogram.types import Message
+
+from quizbot.modules.probe.application.step import _inline_buttons, _slug, _try_decode
 
 
 def _button(text: str, data: str) -> SimpleNamespace:
@@ -33,7 +36,7 @@ def test_inline_buttons_reads_the_inline_keyboard() -> None:
         )
     )
 
-    rows = _inline_buttons(msg)
+    rows = _inline_buttons(cast(Message, msg))
 
     assert [[b["text"] for b in row] for row in rows] == [["Til", "Yordam"]]
     assert [[b["callback_data_str"] for b in row] for row in rows] == [["change_lang", "help"]]

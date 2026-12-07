@@ -6,7 +6,7 @@ The expected output was produced by the pre-refactor code and is frozen in golde
 import json
 from pathlib import Path
 
-from src.parser import parse_docx
+from quizbot.modules.questions.application.parser import parse_docx
 
 ROOT = Path(__file__).resolve().parents[2]
 GOLDEN = Path(__file__).parent / "golden" / "farmi2026_parsed.json"
@@ -21,6 +21,6 @@ def test_real_docx_parses_to_the_frozen_output() -> None:
 
 
 def test_normalize_collapses_inner_whitespace() -> None:
-    from src.parser import _normalize
+    from quizbot.modules.questions.application.parser import _normalize
 
     assert _normalize("  Toshkent \t shahri ") == "Toshkent shahri"

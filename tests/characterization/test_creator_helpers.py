@@ -1,6 +1,11 @@
 """Characterisation of the quiz creator's pure helpers (no Telegram calls)."""
 
-from src.creator import COUNT_REGEX, TOKEN_REGEX, QuestionItem, _validate_question
+from quizbot.modules.quiz.application.creator import (
+    COUNT_REGEX,
+    TOKEN_REGEX,
+    QuestionItem,
+    _validate_question,
+)
 
 
 def test_token_regex_extracts_start_token() -> None:
