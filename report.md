@@ -3,7 +3,7 @@
 **Sana:** 2026-05-15 21:03:29 UTC
 **Yuborildi:** `/start`
 **Qabul qiluvchi:** [@QuizBot](https://t.me/QuizBot) (`user983000232`)
-**Manba JSON:** [output/step_start.json](output/step_start.json)
+**Manba JSON:** `output/step_start.json`
 
 ---
 
