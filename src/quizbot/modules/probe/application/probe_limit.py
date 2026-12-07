@@ -131,5 +131,5 @@ def _cli(argv: list[str]) -> int:
     return 0
 
 
-if __name__ == "__main__":
+if __name__ == "__main__":  # pragma: no cover - entry guard; run_cli is tested directly
     sys.exit(run_cli(_cli, sys.argv[1:]))

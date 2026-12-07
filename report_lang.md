@@ -4,7 +4,7 @@
 **Harakat:** `click` (inline tugma bosildi)
 **Tugma:** `Til: Oʻzbek`, **callback_data:** `{"a":"change_lang"}`
 **Bosilgan xabar:** msg_id `577488` (oldingi `/help` javobi)
-**Manba JSON:** [output/step_click_a_change_lang.json](output/step_click_a_change_lang.json)
+**Manba JSON:** `output/step_click_a_change_lang.json`
 
 ---
 

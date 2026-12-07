@@ -7,9 +7,9 @@
 3. `O'zbek` tugmasini bosish (`{"a":"select_lang","l":"uz"}`)
 
 **Manba JSON fayllar:**
-- [output/step_click_a_select_lang_l_en.json](output/step_click_a_select_lang_l_en.json)
-- [output/step_click_text_language_english.json](output/step_click_text_language_english.json)
-- [output/step_click_a_select_lang_l_uz.json](output/step_click_a_select_lang_l_uz.json)
+- `output/step_click_a_select_lang_l_en.json`
+- `output/step_click_text_language_english.json`
+- `output/step_click_a_select_lang_l_uz.json`
 
 ---
 

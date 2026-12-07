@@ -12,8 +12,4 @@ jobs:
   ci:
     uses: menarzullayev/.github/.github/workflows/ci-python.yml@v1
     with:
-      # Flat layout until PR4 (docs) and PR2 (src/<pkg>); see HANDOFF Template lessons.
-      required-files: false
-      fluent-check: false
-      coverage-source: "."
       diff-cover-min: 80

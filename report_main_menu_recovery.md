@@ -3,7 +3,7 @@
 **Sana:** 2026-05-15 21:16:45 UTC
 **Holat boshlanishi:** Til menyusi ko'rinmoqda (msg_id `577488` edit qilinib, 18 ta til tugmasi)
 **Sinov:** `/start` yuborib menyudan chiqishga harakat qilish
-**Manba JSON:** [output/step_send_start.json](output/step_send_start.json)
+**Manba JSON:** `output/step_send_start.json`
 
 ---
 
