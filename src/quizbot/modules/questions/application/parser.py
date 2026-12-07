@@ -32,9 +32,10 @@ import unicodedata
 import zipfile
 from dataclasses import asdict, dataclass
 from pathlib import Path
+from typing import Any
 from xml.etree import ElementTree as ET
 
-from src.common import DATA_DIR, PROJECT_ROOT
+from quizbot.config import DATA_DIR, PROJECT_ROOT
 
 W_NS = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 
@@ -67,7 +68,7 @@ class ParsedQuestion:
     source_block: str  # 1-based block number, possibly "619.5" for sub-blocks
     warnings: list[str]  # validation warnings (truncated, etc.)
 
-    def to_json(self) -> dict:
+    def to_json(self) -> dict[str, Any]:
         return asdict(self)
 
 
@@ -96,7 +97,7 @@ def _preprocess_abcd(block: str) -> str:
     """Convert `A. opt`, `B. *opt`, `C. opt`, `D. opt` lines into separator-prefixed
     lines with `#` marking the correct answer."""
 
-    def repl(m: re.Match) -> str:
+    def repl(m: re.Match[str]) -> str:
         marker = "#" if m.group(2) else ""
         return f"= = = =\n{marker}{m.group(3)}"
 
@@ -154,7 +155,7 @@ def _strip_option(o: str) -> str:
     return _normalize(o)
 
 
-def parse_block(block: str, block_no) -> ParsedQuestion | None:
+def parse_block(block: str, block_no: int | str) -> ParsedQuestion | None:
     items = _classify_lines(block)
     if not items:
         return None
@@ -241,10 +242,10 @@ def parse_block(block: str, block_no) -> ParsedQuestion | None:
     )
 
 
-def parse_docx(path: Path) -> tuple[list[ParsedQuestion], dict]:
+def parse_docx(path: Path) -> tuple[list[ParsedQuestion], dict[str, Any]]:
     full = extract_text_from_docx(path)
     raw_blocks = full.split("++++")
-    stats = {
+    stats: dict[str, Any] = {
         "total_++++ blocks": len(raw_blocks),
         "non_empty_++++ blocks": 0,
         "sub_blocks_after_split": 0,

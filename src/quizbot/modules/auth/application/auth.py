@@ -12,27 +12,32 @@ import getpass
 import json
 import os
 import sys
+from typing import Any
 
+from pyrogram.client import Client
 from pyrogram.errors import (
     PhoneCodeExpired,
     PhoneCodeInvalid,
     SessionPasswordNeeded,
 )
 from rich.console import Console
-from src.common import AUTH_STATE_PATH, load_settings, make_client
+
+from quizbot.config import AUTH_STATE_PATH, load_settings
+from quizbot.infrastructure.telegram import make_client
 
 console = Console()
 
 
-def _save_state(data: dict) -> None:
+def _save_state(data: dict[str, Any]) -> None:
     AUTH_STATE_PATH.write_text(json.dumps(data, indent=2))
     os.chmod(AUTH_STATE_PATH, 0o600)
 
 
-def _load_state() -> dict:
+def _load_state() -> dict[str, Any]:
     if not AUTH_STATE_PATH.exists():
         return {}
-    return json.loads(AUTH_STATE_PATH.read_text())
+    data: dict[str, Any] = json.loads(AUTH_STATE_PATH.read_text())
+    return data
 
 
 def _clear_state() -> None:
@@ -55,7 +60,9 @@ async def cmd_send() -> int:
         )
         console.print(f"[green]✓ Code sent to {settings.phone}[/]")
         console.print(f"  type: {sent.type}")
-        console.print("  Next: [bold]python -m src.auth code <CODE>[/]")
+        console.print(
+            "  Next: [bold]python -m quizbot.modules.auth.application.auth code <CODE>[/]"
+        )
     finally:
         await client.disconnect()
     return 0
@@ -79,7 +86,10 @@ async def cmd_code(code: str) -> int:
             console.print("[green]✓ Signed in (no 2FA needed).[/]")
             _clear_state()
         except SessionPasswordNeeded:
-            console.print("[yellow]2FA required.[/] Run: [bold]python -m src.auth password[/]")
+            console.print(
+                "[yellow]2FA required.[/] Run: "
+                "[bold]python -m quizbot.modules.auth.application.auth password[/]"
+            )
             _save_state({**state, "needs_2fa": True})
             return 3
         except PhoneCodeInvalid:
@@ -147,11 +157,11 @@ def cmd_interactive() -> int:
     )
     # Pyrogram's start() uses input() for the code which blocks the terminal
     # until the user types it. Perfect for interactive use.
-    client.run(_interactive_main(client))
+    client.run(_interactive_main(client))  # type: ignore[call-arg, arg-type]  # pyrogram Client.run stub
     return 0
 
 
-async def _interactive_main(client):
+async def _interactive_main(client: Client) -> None:
     await client.start()
     try:
         me = await client.get_me()
@@ -162,14 +172,17 @@ async def _interactive_main(client):
 
 def main(argv: list[str]) -> int:
     if not argv:
-        console.print("Usage: python -m src.auth {interactive|send|code <CODE>|password|whoami}")
+        console.print(
+            "Usage: python -m quizbot.modules.auth.application.auth "
+            "{interactive|send|code <CODE>|password|whoami}"
+        )
         return 1
     sub = argv[0]
     if sub == "send":
         return asyncio.run(cmd_send())
     if sub == "code":
         if len(argv) < 2:
-            console.print("Usage: python -m src.auth code <CODE>")
+            console.print("Usage: python -m quizbot.modules.auth.application.auth code <CODE>")
             return 1
         return asyncio.run(cmd_code(argv[1]))
     if sub == "password":

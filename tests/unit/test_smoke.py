@@ -3,11 +3,21 @@
 import importlib
 
 import pytest
-from src.common import DATA_DIR, OUTPUT_DIR, PROJECT_ROOT, QUIZBOT_ID
+
+from quizbot.config import DATA_DIR, OUTPUT_DIR, PROJECT_ROOT, QUIZBOT_ID
 
 
 @pytest.mark.parametrize(
-    "module", ["src.auth", "src.common", "src.creator", "src.parser", "src.probe_limit", "src.step"]
+    "module",
+    [
+        "quizbot.config",
+        "quizbot.infrastructure.telegram",
+        "quizbot.modules.questions.application.parser",
+        "quizbot.modules.quiz.application.creator",
+        "quizbot.modules.probe.application.step",
+        "quizbot.modules.probe.application.probe_limit",
+        "quizbot.modules.auth.application.auth",
+    ],
 )
 def test_module_imports(module: str) -> None:
     assert importlib.import_module(module) is not None

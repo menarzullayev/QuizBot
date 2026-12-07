@@ -10,21 +10,24 @@ import re
 import sys
 
 from pyrogram import filters
+from pyrogram.client import Client
 from pyrogram.errors import FloodWait
 from pyrogram.types import Message
-from src.common import OUTPUT_DIR, QUIZBOT_ID, make_client, resolve_quizbot
+
+from quizbot.config import OUTPUT_DIR, QUIZBOT_ID
+from quizbot.infrastructure.telegram import make_client, resolve_quizbot
 
 logging.getLogger("pyrogram").setLevel(logging.CRITICAL)
 logging.getLogger("asyncio").setLevel(logging.CRITICAL)
 
 
-async def main(max_polls: int = 60, start_offset: int = 0):
+async def main(max_polls: int = 60, start_offset: int = 0) -> None:
     asyncio.get_event_loop().set_exception_handler(lambda _loop, _ctx: None)
     client = make_client()
     queue: asyncio.Queue[Message] = asyncio.Queue()
 
-    @client.on_message(filters.user(QUIZBOT_ID))
-    async def on_msg(_, msg: Message):
+    @client.on_message(filters.user(QUIZBOT_ID))  # type: ignore[misc]  # pyrogram decorator stub
+    async def on_msg(_: Client, msg: Message) -> None:
         await queue.put(msg)
 
     await client.start()
@@ -34,9 +37,9 @@ async def main(max_polls: int = 60, start_offset: int = 0):
 
     await resolve_quizbot(client)
 
-    log = []
+    log: list[dict[str, object]] = []
 
-    def record(n, kind, content):
+    def record(n: int, kind: str, content: str) -> None:
         entry = {"n": n, "kind": kind, "content": content}
         log.append(entry)
         print(f"[{n:>3}] {kind:>10}: {content[:100]}")
@@ -50,14 +53,14 @@ async def main(max_polls: int = 60, start_offset: int = 0):
                 await client.send_poll(
                     chat_id=QUIZBOT_ID,
                     question=q_text,
-                    options=opts,
+                    options=opts,  # type: ignore[arg-type]  # kurigram stub; see HANDOFF
                     is_anonymous=False,
-                    type="quiz",
-                    correct_option_id=0,
+                    type="quiz",  # type: ignore[arg-type]  # kurigram stub; see HANDOFF
+                    correct_option_id=0,  # type: ignore[call-arg]  # kurigram stub; see HANDOFF
                 )
             except FloodWait as e:
                 record(n, "FLOOD", f"wait {e.value}s")
-                await asyncio.sleep(e.value + 1)
+                await asyncio.sleep(e.value + 1)  # type: ignore[operator]  # FloodWait.value is typed Optional
                 continue
             except Exception as e:
                 record(n, "SEND_ERR", f"{type(e).__name__}: {e}")

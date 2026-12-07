@@ -1,6 +1,11 @@
 """Characterisation tests for the question parser (behaviour as it is today)."""
 
-from src.parser import _normalize, _strip_option, _strip_question, parse_block
+from quizbot.modules.questions.application.parser import (
+    _normalize,
+    _strip_option,
+    _strip_question,
+    parse_block,
+)
 
 SEP = "= = = ="
 

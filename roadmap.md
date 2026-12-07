@@ -11,14 +11,14 @@
 - `pyrogram==2.0.106` + `tgcrypto` + `python-docx` + `python-dotenv` + `rich` o'rnatildi
 
 ### Phase 1 — Auth
-- `src/common.py` — settings loader, client factory
-- `src/auth.py` — interaktiv login (`python -m src.auth interactive`)
+- `src/quizbot/config.py (sozlamalar, yo'llar); mijoz: src/quizbot/infrastructure/telegram.py` — settings loader, client factory
+- `src/quizbot/modules/auth/application/auth.py` — interaktiv login (`python -m quizbot.modules.auth.application.auth interactive`)
 - Telegram account ulangan: `@NarzullayevS` (id `1396503733`)
 - `.session` fayl saqlangan (chmod 600)
 
 ### Phase 2 — Single-step probe framework
-- `src/step.py` — bitta payload yuborib, bot javobini to'liq strukturada saqlaydi
-- Foydalanish: `python -m src.step "<payload>"`
+- `src/quizbot/modules/probe/application/step.py` — bitta payload yuborib, bot javobini to'liq strukturada saqlaydi
+- Foydalanish: `python -m quizbot.modules.probe.application.step "<payload>"`
 - Chiqish: `output/step_<slug>.json` (xabar matni, entities, klaviatura turi, inline/reply tugmalar, media, h.k.)
 
 ### Step 2.1 — `/start`
