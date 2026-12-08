@@ -9,8 +9,6 @@ dependencies = [
     "fluent.runtime==0.4.0",
     "python-dotenv==1.2.4",
     "structlog==26.1.0",
-    "python-docx==1.2.0",
-    "tenacity==9.2.1",
     "rich==15.0.0",
     "sentry-sdk==3.0.1",
 ]
@@ -74,3 +72,37 @@ asyncio_default_fixture_loop_scope = "function"
 source = ["src"]
 branch = true
 
+# Layer rules, checked by `lint-imports` (CI input `import-linter`).
+[tool.importlinter]
+root_package = "quizbot"
+
+[[tool.importlinter.contracts]]
+name = "application does not import infrastructure or presentation"
+type = "forbidden"
+# shortcut: these imports predate the contract; the list may only shrink. Replace each
+# with a Protocol in the inner layer, wired in the entry point, when the module is next changed.
+ignore_imports = [
+    "quizbot.modules.auth.application.auth -> quizbot.infrastructure.observability.cli",
+    "quizbot.modules.auth.application.auth -> quizbot.infrastructure.telegram",
+    "quizbot.modules.probe.application.probe_limit -> quizbot.infrastructure.observability.cli",
+    "quizbot.modules.probe.application.probe_limit -> quizbot.infrastructure.telegram",
+    "quizbot.modules.probe.application.step -> quizbot.infrastructure.observability.cli",
+    "quizbot.modules.probe.application.step -> quizbot.infrastructure.telegram",
+    "quizbot.modules.questions.application.parser -> quizbot.infrastructure.observability.cli",
+    "quizbot.modules.quiz.application.creator -> quizbot.infrastructure.observability.cli",
+    "quizbot.modules.quiz.application.creator -> quizbot.infrastructure.telegram",
+]
+source_modules = [
+    "quizbot.modules.*.application",
+]
+forbidden_modules = [
+    "quizbot.infrastructure",
+]
+
+[tool.deptry]
+known_first_party = ["quizbot"]
+
+[tool.deptry.per_rule_ignores]
+DEP002 = [
+    "kuricrypt",  # Kurigram loads it as its crypto backend
+]
