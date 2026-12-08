@@ -9,6 +9,7 @@ from typing import Any
 
 import pytest
 import structlog
+
 from quizbot.infrastructure.observability.context_kurigram import log_context
 from quizbot.infrastructure.observability.logging import MASK, configure_logging
 
