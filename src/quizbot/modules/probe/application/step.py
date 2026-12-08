@@ -26,8 +26,8 @@ from pyrogram.types import Message
 
 from quizbot.config import OUTPUT_DIR, QUIZBOT_ID
 from quizbot.infrastructure.observability.cli import run_cli
-from quizbot.infrastructure.observability.context_kurigram import log_context
 from quizbot.infrastructure.telegram import make_client, resolve_quizbot
+from quizbot.observability.context_kurigram import log_context
 
 logging.getLogger("pyrogram").setLevel(logging.CRITICAL)
 logging.getLogger("asyncio").setLevel(logging.CRITICAL)

@@ -10,8 +10,8 @@ from typing import Any
 import pytest
 import structlog
 
-from quizbot.infrastructure.observability.context_kurigram import log_context
 from quizbot.infrastructure.observability.logging import MASK, configure_logging
+from quizbot.observability.context_kurigram import log_context
 
 # Built at run time so no token-shaped literal sits in the source (secret scanners).
 FAKE_BOT_TOKEN = "12345678" + ":" + "fake" * 9
