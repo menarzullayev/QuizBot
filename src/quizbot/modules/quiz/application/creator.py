@@ -32,16 +32,22 @@ from typing import Any
 
 from pyrogram import filters
 from pyrogram.client import Client
-from pyrogram.errors import FloodWait
 from pyrogram.types import Message
 
 from quizbot.config import DATA_DIR, OUTPUT_DIR, QUIZBOT_ID
 from quizbot.infrastructure.observability.cli import run_cli
 from quizbot.infrastructure.telegram import make_client, resolve_quizbot
 from quizbot.observability.context_kurigram import log_context
+from quizbot.resilience.retry import external_retry
 
 logging.getLogger("pyrogram").setLevel(logging.CRITICAL)
 logging.getLogger("asyncio").setLevel(logging.CRITICAL)
+
+
+@external_retry()
+async def _call_with_retry(coro_factory: Callable[[], Awaitable[Any]]) -> Any:
+    """One external call, retried on transient errors and flood waits (0008.81)."""
+    return await coro_factory()
 
 
 # ---------------------------------------------------------------------------
@@ -179,14 +185,8 @@ class BotSession:
         await asyncio.sleep(random.uniform(1.2, 1.8))  # noqa: S311 - pacing jitter, not security
 
     async def _retrying(self, coro_factory: Callable[[], Awaitable[Any]]) -> Any:
-        """Run a coroutine factory with FloodWait retry."""
-        for attempt in range(5):
-            try:
-                return await coro_factory()
-            except FloodWait as e:
-                _log(f"FloodWait {e.value}s (attempt {attempt + 1}/5)")
-                await asyncio.sleep(e.value + 2)  # type: ignore[operator]  # FloodWait.value is typed Optional
-        raise RuntimeError("FloodWait retries exhausted")
+        """Run a coroutine factory with the shared retry policy (flood waits honoured)."""
+        return await _call_with_retry(coro_factory)
 
     async def send_text(self, text: str) -> list[Message]:
         await self._rate_limit()

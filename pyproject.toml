@@ -9,12 +9,16 @@ dependencies = [
     "fluent.runtime==0.4.0",
     "python-dotenv==1.2.4",
     "structlog==26.1.0",
+    "tenacity==9.2.1",
     "rich==15.0.0",
     "sentry-sdk>=3.0.2,<4",
 ]
 
 [dependency-groups]
 dev = [
+    "hypothesis==6.170.34",
+    "pytest-socket==0.8.1",
+    "time-machine==3.6.0",
     "diff-cover==12.0.0",
     "mypy==2.4.1",
     "pytest==9.2.0",
@@ -66,7 +70,7 @@ files = ["src/quizbot", "tests"]
 
 [tool.pytest.ini_options]
 timeout = 60
-addopts = "-ra --import-mode=importlib --strict-markers"
+addopts = "-ra --import-mode=importlib --strict-markers --allow-hosts=127.0.0.1,::1"
 testpaths = ["tests"]
 pythonpath = [".", "tests"]
 asyncio_mode = "auto"
