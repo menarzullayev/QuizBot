@@ -38,6 +38,7 @@ from pyrogram.types import Message
 from quizbot.config import DATA_DIR, OUTPUT_DIR, QUIZBOT_ID
 from quizbot.infrastructure.observability.cli import run_cli
 from quizbot.infrastructure.telegram import make_client, resolve_quizbot
+from quizbot.observability.context_kurigram import log_context
 
 logging.getLogger("pyrogram").setLevel(logging.CRITICAL)
 logging.getLogger("asyncio").setLevel(logging.CRITICAL)
@@ -132,10 +133,12 @@ class BotSession:
 
     def _register_handlers(self) -> None:
         @self.client.on_message(filters.user(QUIZBOT_ID))  # type: ignore[misc]  # pyrogram decorator stub
+        @log_context
         async def _on_msg(_: Client, msg: Message) -> None:
             await self.queue.put(msg)
 
         @self.client.on_edited_message(filters.user(QUIZBOT_ID))  # type: ignore[misc]  # pyrogram decorator stub
+        @log_context
         async def _on_edit(_: Client, msg: Message) -> None:
             await self.queue.put(msg)
 
