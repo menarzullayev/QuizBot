@@ -26,6 +26,7 @@ from pyrogram.types import Message
 
 from quizbot.config import OUTPUT_DIR, QUIZBOT_ID
 from quizbot.infrastructure.observability.cli import run_cli
+from quizbot.infrastructure.observability.context_kurigram import log_context
 from quizbot.infrastructure.telegram import make_client, resolve_quizbot
 
 logging.getLogger("pyrogram").setLevel(logging.CRITICAL)
@@ -344,10 +345,12 @@ async def run_action(
 
     # Register handlers BEFORE start() so pending updates don't leak past.
     @client.on_message(filters.user(QUIZBOT_ID))  # type: ignore[misc]  # pyrogram decorator stub
+    @log_context
     async def _on_msg(_: Client, msg: Message) -> None:
         await queue.put(serialize(msg, is_edit=False))
 
     @client.on_edited_message(filters.user(QUIZBOT_ID))  # type: ignore[misc]  # pyrogram decorator stub
+    @log_context
     async def _on_edit(_: Client, msg: Message) -> None:
         await queue.put(serialize(msg, is_edit=True))
 

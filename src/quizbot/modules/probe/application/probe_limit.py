@@ -16,6 +16,7 @@ from pyrogram.types import Message
 
 from quizbot.config import OUTPUT_DIR, QUIZBOT_ID
 from quizbot.infrastructure.observability.cli import run_cli
+from quizbot.infrastructure.observability.context_kurigram import log_context
 from quizbot.infrastructure.telegram import make_client, resolve_quizbot
 
 logging.getLogger("pyrogram").setLevel(logging.CRITICAL)
@@ -28,6 +29,7 @@ async def main(max_polls: int = 60, start_offset: int = 0) -> None:
     queue: asyncio.Queue[Message] = asyncio.Queue()
 
     @client.on_message(filters.user(QUIZBOT_ID))  # type: ignore[misc]  # pyrogram decorator stub
+    @log_context
     async def on_msg(_: Client, msg: Message) -> None:
         await queue.put(msg)
 
