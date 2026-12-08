@@ -1,1 +1,1 @@
-"""Logging context helpers usable from every layer (kept out of infrastructure by the layer contract)."""
+"""Logging context helpers for every layer (outside infrastructure: the layer contract)."""
