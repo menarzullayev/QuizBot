@@ -10,7 +10,7 @@ dependencies = [
     "python-dotenv==1.2.4",
     "structlog==26.1.0",
     "rich==15.0.0",
-    "sentry-sdk==3.0.1",
+    "sentry-sdk>=3.0.2,<4",
 ]
 
 [dependency-groups]
