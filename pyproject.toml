@@ -110,3 +110,8 @@ known_first_party = ["quizbot"]
 DEP002 = [
     "kuricrypt",  # Kurigram loads it as its crypto backend
 ]
+
+[[tool.mypy.overrides]]
+module = ["tests.*"]
+disallow_untyped_defs = false
+disallow_untyped_calls = false
