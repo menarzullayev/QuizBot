@@ -3,6 +3,8 @@
 Decision 0008.76, the same rule as docs/standards/logging.
 """
 
+import contextlib
+
 import structlog
 
 from quizbot.observability.context_kurigram import log_context
@@ -15,9 +17,7 @@ async def test_kurigram_error_keeps_the_handler_context() -> None:
     async def fails(client: object, update: object) -> None:
         raise ValueError("boom")
 
-    try:
+    with contextlib.suppress(ValueError):
         await fails(None, None)
-    except ValueError:
-        pass
     assert "fails" in structlog.contextvars.get_contextvars()["handler"]
     structlog.contextvars.clear_contextvars()

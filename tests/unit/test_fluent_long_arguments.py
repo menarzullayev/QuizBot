@@ -14,7 +14,8 @@ def test_a_6000_character_argument_renders_complete() -> None:
     bundle.add_resource(FluentResource("long-value = { $value }"))
     value = "a" * 6000
     message = bundle.get_message("long-value")
-    assert message is not None and message.value is not None
+    assert message is not None
+    assert message.value is not None
     rendered, errors = bundle.format_pattern(message.value, {"value": value})
     assert not errors
     assert rendered == value
