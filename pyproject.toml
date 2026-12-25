@@ -2,7 +2,7 @@
 name = "quizbot"
 version = "0.1.0"
 description = "Universal quiz maker: creates quizzes in @QuizBot from question files"
-requires-python = ">=3.14,<3.15"
+requires-python = ">=3.14"
 dependencies = [
     "kurigram==2.2.28",
     "kuricrypt==0.1.2",
